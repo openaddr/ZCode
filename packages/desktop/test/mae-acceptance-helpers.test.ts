@@ -262,18 +262,19 @@ describe("mae 验收 helper: 子进程 env 清洗(#34)", () => {
   });
 
   it("真实用户目录解析:APPDATA 推导 + ZCODE_E2E_MAE_REAL_HOME 显式覆盖", () => {
-    expect(resolveMaeAcceptanceRealHomePaths({
-      APPDATA: "C:\\Users\\dev\\AppData\\Roaming",
-    })).toEqual({
-      appDataRoaming: "C:\\Users\\dev\\AppData\\Roaming",
-      userHome: "C:\\Users\\dev",
+    const userHome = join(tmpdir(), "fixture-user");
+    const appDataRoaming = join(userHome, "AppData", "Roaming");
+    expect(resolveMaeAcceptanceRealHomePaths({ APPDATA: appDataRoaming })).toEqual({
+      appDataRoaming,
+      userHome,
     });
+    const overrideHome = join(tmpdir(), "other-fixture-user");
     expect(
       resolveMaeAcceptanceRealHomePaths({
-        APPDATA: "D:\\Roaming",
-        ZCODE_E2E_MAE_REAL_HOME: "C:\\Users\\elsewhere",
+        APPDATA: appDataRoaming,
+        ZCODE_E2E_MAE_REAL_HOME: overrideHome,
       }).userHome,
-    ).toBe("C:\\Users\\elsewhere");
+    ).toBe(overrideHome);
     expect(() => resolveMaeAcceptanceRealHomePaths({})).toThrow(/APPDATA/);
   });
 });
@@ -302,14 +303,21 @@ describe("mae 验收 helper: 打包构建 env 清洗与产物解析(#34)", () =>
     expect(buildEnv.PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN).toBe("false");
   });
 
-  it("打包产物解析:env 覆盖轴优先,缺失返回 null", () => {
-    expect(resolveMaePackagedAppPath({ desktopDir: "Z:\\missing-desktop" })).toBeNull();
-    expect(
-      resolveMaePackagedAppPath({
-        desktopDir: "Z:\\missing-desktop",
-        env: { [ZCODE_E2E_MAE_PACKAGED_APP_ENV]: "C:\\Data\\Pro\\ZCode\\package.json" },
-      }),
-    ).toBe("C:\\Data\\Pro\\ZCode\\package.json");
+  it("打包产物解析:env 覆盖轴优先,缺失返回 null", async () => {
+    const desktopDir = await mkdtemp(join(tmpdir(), "mae-acceptance-build-"));
+    try {
+      expect(resolveMaePackagedAppPath({ desktopDir, env: {} })).toBeNull();
+      const fixturePath = join(desktopDir, "fixture.exe");
+      await writeFile(fixturePath, "");
+      expect(
+        resolveMaePackagedAppPath({
+          desktopDir,
+          env: { [ZCODE_E2E_MAE_PACKAGED_APP_ENV]: fixturePath },
+        }),
+      ).toBe(fixturePath);
+    } finally {
+      await rm(desktopDir, { force: true, recursive: true });
+    }
   });
 });
 

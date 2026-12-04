@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 import { configDefaults, defineConfig } from "vitest/config";
 
+import engineeringTestFiles from "./scripts/engineering-test-files.json";
+
 const processLifecycleTests = [
   "packages/services/test/processTreeTerminator.test.ts",
   "packages/services/test/zcodeAgentService.test.ts",
@@ -58,6 +60,8 @@ const forkIsolatedTests = [
 ];
 
 export default defineConfig({
+  // 评测用例把子进程执行的脚本声明为资源，供 affected 选择器追踪。
+  assetsInclude: ["**/docker/plugin-eval/**/*.{pl,sh,py}"],
   // 测试固定注入事件上报端点，使遥测上报链路在单测中可验证；真实构建由 scripts/build-time-config.mjs 决定。
   define: {
     __ZCODE_TELEMETRY_REPORT_ENDPOINT__: JSON.stringify("https://zcode.z.ai/api/v1/event/report"),
@@ -87,6 +91,12 @@ export default defineConfig({
       // 默认配置 glob 的尾部 /** 在当前版本不能匹配部分配置文件，补充文件模式。
       "**/{vitest,vite}.config.*",
       "**/vitest.setup.ts",
+      ...[
+        "package.json",
+        "vitest.config.ts",
+        "vitest.setup.ts",
+        "scripts/engineering-test-files.json",
+      ].map((file) => resolve(__dirname, file)),
     ],
     // 修复原因：全量 run 的 stdout 会把**通过**测试里的 console 输出一并转发——services 层
     // 用 createServiceLogger 的用例在绿态下也要刷几千行多行日志，全量输出因此膨胀到
@@ -108,9 +118,6 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        // 评测工具的回归测试以子进程运行这些脚本；声明为资源后测试可以 import 它们（只得到路径），
-        // 依赖图里有了它们，改脚本时受影响工程测试才会选中 docker/plugin-eval/legal-bench/test/。
-        assetsInclude: ["**/docker/plugin-eval/**/*.{pl,sh,py}"],
         test: {
           name: "unit",
           include: [
@@ -125,7 +132,12 @@ export default defineConfig({
             // mae: CalVer 版本语义单测(#11)——scripts/mae 属 mae 定制目录,需显式纳入 vitest
             "scripts/mae/**/*.test.mjs",
           ],
-          exclude: ["packages/desktop/test/e2e/**", "packages/zcode-cua/**", ...forkIsolatedTests],
+          exclude: [
+            "packages/desktop/test/e2e/**",
+            "packages/zcode-cua/**",
+            ...forkIsolatedTests,
+            ...engineeringTestFiles,
+          ],
           // Node 24/macOS 的 threads 全量运行可触发 V8 SIGSEGV；诊断时切换进程隔离，测试范围不变。
           pool: process.env.ZCODE_TEST_POOL === "forks" ? "forks" : "threads",
           maxWorkers: process.env.ZCODE_TEST_POOL === "forks" ? 2 : 4,
@@ -136,11 +148,23 @@ export default defineConfig({
         extends: true,
         test: {
           name: "fork-isolated",
-          include: forkIsolatedTests,
+          include: forkIsolatedTests.filter((file) => !engineeringTestFiles.includes(file)),
           pool: "forks",
           fileParallelism: false,
           maxWorkers: 1,
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // mae: 工程测试由上游清单驱动，fork 单测保留自己的入口。
+          name: "engineering",
+          include: engineeringTestFiles,
+          pool: "forks",
+          fileParallelism: false,
+          maxWorkers: 1,
+          sequence: { groupOrder: 2 },
         },
       },
       "packages/zcode-cua/vitest.config.ts",

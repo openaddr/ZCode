@@ -22,7 +22,7 @@ U1───U2───U3───U4              main@upstream(每日 squash 前
 - **并行隔离(最重要)**:任何写盘改动先 `jj workspace add ../zcode-ws-<代号>` 开工作区,建后 `jj new mae` 起基(勿照主树停靠的 `@` 起基,它可能落后);在 workspace 内干活与交付。主树 `@` 只读停靠,发现 `@` 有非自己生产的内容 = 让位勿盖——jj 快照会把并行写入折进你的提交(本仓多次实锤)。谁建谁清:`jj workspace forget <名>` + 删目录。
 - **交付三步**:`jj describe -m "<type>(<scope>): 中文描述"` → `jj bookmark create/move` → `jj git push --bookmark <名>`。**push 过的 change 视为只读**,续活先 `jj new` 起新票。
 - **PR 收账(GitHub squash 合入后)**:`jj git fetch` → `jj bookmark move mae --to mae@origin` → `jj new mae` 停靠。本地 `mae` 与旧 `mae@origin` 同位时 fetch 自动快进,move 是幂等保险;本地已领先/分叉时 squash 产生"同树不同身份"的新提交,**必须显式 move 承认远端为准**——不 move 的后果:mae_custom() 读旧栈、下次 push 被安全检查挡住、log 永远双位置。
-- **push 前两查**:`jj diff --stat` 文件集与预期一致(多出的文件 = 被并行折入,先 `jj split <paths>` 拆分再推);`pnpm verify:pre-push` 手动跑——jj 不执行 git hooks,而本仓 husky pre-push 对 `git push` 逃生舱生效,其中 `test:unit:affected` **拒绝脏工作区**(并行写入滞留时必被挡)。
+- **push 前两查**:`jj diff --stat` 文件集与预期一致(多出的文件 = 被并行折入,先 `jj split <paths>` 拆分再推);`pnpm verify:pre-push` 手动跑——jj 不执行 git hooks,而本仓 husky pre-push 对 `git push` 逃生舱生效,其中 `check-push-worktree` **拒绝脏工作区**(并行写入滞留时必被挡)。
 - **rebase 前后两查**:前 `jj workspace update-stale`(stale 副本上 rebase 静默不生效);后 `jj log -r @-` 回读父链确认落位。
 - **diff / 文件提取端点认 change-id 不认 git hash**(快照会重写 hash,拿旧 hash 会提出旧版内容)。
 - **兜底**:`jj op log` 全量可撤销;git 对象库是最后保险(`git show <hash>` 验内容、`git checkout <hash> -- <file>` 捞回)。
@@ -44,13 +44,13 @@ U1───U2───U3───U4              main@upstream(每日 squash 前
 ```bash
 jj describe -m "..."          # 1. 描述
 jj new                        # 2. 空停靠:让 git HEAD 对齐提交树,否则 affected 脏树门必挡
-pnpm verify:pre-push          # 3. 验证(见下方基线说明)
+ZCODE_AFFECTED_TEST_BASE=origin/mae pnpm verify:pre-push  # 3. 验证
 jj git push -b <书签>          # 4. 推送
 ```
 
-- **affected 基线**:本 fork 无 `origin/staging`(上游 CI 分支),push scope 会报错——一律显式 `pnpm test:unit:affected --scope push --base origin/mae`。
-- **workspace 分工**:workspace 无 `.git`,`architecture:check` / `test:unit:affected` 等 git 集成脚本在里面必炸。workspace 只跑 `typecheck`/`lint`;git 类校验回主树检出书签(`jj new <书签>`)后跑。
-- **affected 选择器命中全量套件时会"跳过执行"**——那不是通过。以定向 `pnpm vitest run <涉改测试文件>` 作为真实执行证据。
+- **affected 基线**:本 fork 无 `origin/staging`(上游 CI 分支),push scope 会报错——一律显式 `pnpm test:engineering:affected --scope push --base origin/mae`。
+- **workspace 分工**：在有 Git 元数据的隔离工作区运行架构检查和受影响工程测试。可以使用 `jj workspace add --colocate`，并用 `jj new <书签>` 对齐 Git HEAD。
+- **测试入口**：上游工程测试按 `scripts/engineering-test-files.json` 进入 `engineering` 项目，fork 的其余单测沿用 `unit` 和 `fork-isolated`。受影响选择命中全量时，执行 `pnpm test:engineering` 或相关定向用例验证。
 - **绿灯前先断言改动在树上**:跑测试前 `test -f <新文件>` 确认检出的是目标提交(停错树跑出的绿是假绿,2026-10-22 险情)。
 - **PR 合入后必须补跑合并区间单测**:每张 PR 独立验证 ≠ 组合体验证——squash 合入后对合并区间跑定向 vitest。2026-10-22 实锤:#15 组合体带着 4 个 session-share gate 失败上树,直到 #10 agent 实测才暴露(合并后只跑了 typecheck/lint 的缺口)。
 
