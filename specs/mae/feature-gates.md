@@ -8,7 +8,7 @@
 - 遥测:OTLP/ARMS 端点在 mae 构建注入为空,遥测框架保留(不触碰 bundle.mjs 的 OTLP 模块闭包机械校验清单)。
 - 插件市场保留官方只读(浏览/安装/更新);本地创建插件不受影响。
 - v4 官方预装工具仅在官方身份下启用。Main 进程启动、Host 的 Agent 工具入口和帮助菜单共用 mae 外联静默模块的身份判断。启动网络验收覆盖预装工具 CDN。
-- 深链接入口(OAuth/支付/workspace/share)在本 patch 中无 UI 入口;`zcode-mae://` 的自有入口为后续项。
+- 官方账号、支付与分享入口受功能开关控制。mcode 工作区打开入口见 [Windows 首发身份](mcode-windows-identity.md)。
 
 ## 状态所有者
 

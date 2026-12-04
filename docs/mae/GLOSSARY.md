@@ -1,6 +1,6 @@
 # mae
 
-zcode-mae fork 的单上下文术语表:桌面定制版 ZCode(独立身份 ZCode Mae),当前最大的定制域是 DTS 问题流本地化(从 mae-flow-cloud 云平台搬到本机)。规则入口见 [AGENTS.md](../../AGENTS.md),规格见 [specs/mae/](../../specs/mae/)。
+mcode 桌面产品的单上下文术语表,当前最大的定制域是 DTS 问题流本地化(从 mae-flow-cloud 云平台搬到本机)。规则入口见 [AGENTS.md](../../AGENTS.md),规格见 [specs/mae/](../../specs/mae/)。
 
 ## Language
 
@@ -27,7 +27,7 @@ _Avoid_: 草稿预填
 _Avoid_: DTS 会话、问题任务
 
 **问题工作区**:
-`~/.zcode-mae/dts-issues/<单号>/`,单据处理专用工作区;内含 SKILL.md 与分析报告等工作产物。
+`<mcodeRoot>/dts/workspaces/<单号>/`,单据处理专用工作区;内含 SKILL.md 与分析报告等工作产物。
 _Avoid_: 问题目录
 
 **台账**:
@@ -77,6 +77,7 @@ _Avoid_: mock 模式混称
 本 fork 的定制分支名与定制域统称;上游为 ZCode(openai 式内部命名,mirror 自官方 ZCode)。定制进新增文件,改上游文件须薄改+`// mae:` 标记+台账登记。
 _Avoid_: fork 分支泛称
 
-**zcode-mae**:
-mae 定制版的应用身份:应用名 ZCode Mae、数据根 `~/.zcode-mae`、深链接 `zcode-mae://`;与官方 ZCode 并存隔离。
+**mcode**
+
+与官方 ZCode 同机独立运行的桌面产品。
 _Avoid_: 应用名混用 ZCode

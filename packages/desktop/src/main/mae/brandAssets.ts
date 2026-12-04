@@ -1,3 +1,4 @@
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
 /**
  * mae 品牌资产目录路由(#12)——specs/mae/versioning-branding.md。
  *
@@ -14,7 +15,7 @@ import { ZCODE_PRODUCT_FLAVOR, type ZCodeProductFlavor } from "@zcode/shared";
 /** dev 态品牌子目录前缀:mae → `mae/`,官方 → 空(直接用上游 build/ 根)。 */
 export function resolveBrandAssetSubdir(flavor: ZCodeProductFlavor): string {
   // mae: 品牌资产随身份路由(#12);官方身份保持上游路径原样
-  return flavor === "mae" ? "mae/" : "";
+  return flavor === MCODE_IDENTITY.flavor ? "mae/" : "";
 }
 
 /** 当前身份的品牌子目录前缀(消费方拼 `../../build/${本前缀}icon.png`)。 */

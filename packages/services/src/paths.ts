@@ -75,7 +75,8 @@ export function getCredentialsFilePath(): string {
  * （agent 子进程不认），否则 App 写的文件和 Agent 读的文件会分叉。
  */
 export function resolveAgentUserInstructionsHomeDir(env: NodeJS.ProcessEnv = process.env): string {
-  const envHome = env.HOME?.trim() || env.USERPROFILE?.trim();
+  // mae: 内嵌 Agent 与设置写入方共用 Main 装配的产品根。
+  const envHome = env.MCODE_PRODUCT_ROOT?.trim() || env.HOME?.trim() || env.USERPROFILE?.trim();
   return envHome && envHome.length > 0 ? envHome : homedir();
 }
 

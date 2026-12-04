@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // 编译期常量 ZCODE_PRODUCT_FLAVOR 决定品牌目录;沿用 mae-data-root.test.ts 的
 // 可切换持有者模式,默认 mae(fork 默认身份)。
-const productFlavorMock = { value: "mae" as string };
+const productFlavorMock = { value: "mcode" as string };
 
 vi.mock("@zcode/shared", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@zcode/shared")>();
@@ -26,7 +26,7 @@ const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
 
 describe("mae 品牌资产目录路由(#12)", () => {
   it("mae 身份路由到 build/mae 子目录", () => {
-    expect(resolveBrandAssetSubdir("mae")).toBe("mae/");
+    expect(resolveBrandAssetSubdir("mcode")).toBe("mae/");
     expect(MAE_BRAND_ASSET_SUBDIR).toBe("mae/");
   });
 

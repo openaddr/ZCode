@@ -2,18 +2,13 @@ import { existsSync, readFileSync } from "node:fs";
 import {
   isLocale,
   resolvePersistedUiLocale,
-  ZCODE_PRODUCT_FLAVOR,
   type Locale,
 } from "@zcode/shared";
-import { resolveMaeAwareUserHomeDir } from "@zcode/shared/mae";
 import { resolveBootstrapSettingsFile } from "./desktopDataBaseDirBootstrap.js";
 
 export function resolveApplicationLocaleBootstrapSettingsFile(homePath?: string): string {
   // mae: v4 冷启动语言原先直接读取官方 HOME，复用同一启动设置路径以隔离本地数据。
-  const environmentHome =
-    process.env.ZCODE_DESKTOP_HOME_DIR?.trim() ||
-    (ZCODE_PRODUCT_FLAVOR === "mae" ? undefined : resolveMaeAwareUserHomeDir());
-  return resolveBootstrapSettingsFile(homePath ?? environmentHome);
+  return resolveBootstrapSettingsFile(homePath);
 }
 
 export function extractBootstrapApplicationLocale(rawValue: unknown): Locale | undefined {

@@ -1,19 +1,21 @@
 /**
  * mae: dts-flow 缺省配置文件读写(设置分区「DTS 问题流」的数据通道)。
- * 文件固定在 <home>/.zcode-mae/dts-flow/config.json;serve 无 --config 时读同一路径。
+ * 配置文件与 HTTP、stdio 共用 DTS 包的公开路径规则。
  * 写为读-合并-原子写:表单只覆盖托管键,用户手写的其它键(如 dataDir)保留。
  */
 import { promises as fs } from "node:fs";
-import { homedir as osHomedir } from "node:os";
 import path from "node:path";
 
 import { ipcMain } from "electron";
 
+import { defaultConfigPath } from "@mae/dts-flow";
 import { PlatformChannels } from "@zcode/shared";
-import { restartDtsFlowService } from "./dtsFlowService.js";
+import { getDesktopDtsDataRoot, restartDtsFlowService } from "./dtsFlowService.js";
 
-export function dtsDefaultConfigPath(home?: string): string {
-  return path.join(home ?? osHomedir(), ".zcode-mae", "dts-flow", "config.json");
+function dtsDefaultConfigPath(): string {
+  const dataRoot = getDesktopDtsDataRoot();
+  if (!dataRoot) throw new Error("当前产品身份没有 DTS 数据目录");
+  return defaultConfigPath(dataRoot);
 }
 
 async function readConfigFile(): Promise<Record<string, unknown> | null> {

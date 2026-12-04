@@ -116,8 +116,8 @@ describe("desktop product identity", () => {
 
   it("未注入或未知环境时不应误生成正式安装身份", () => {
     // mae: D14 默认翻转——零 env/未知 env 默认 mae 身份,而非官方 preview
-    expect(resolveDesktopProductIdentity({}).flavor).toBe("mae");
-    expect(resolveDesktopProductIdentity({ ZCODE_ENV: "staging" }).flavor).toBe("mae");
+    expect(resolveDesktopProductIdentity({}).flavor).toBe("mcode");
+    expect(resolveDesktopProductIdentity({ ZCODE_ENV: "staging" }).flavor).toBe("mcode");
   });
 
   it("打包态 Windows AUMID 必须和 NSIS appId 保持一致", () => {

@@ -8,12 +8,11 @@ import {
   resolveWindowsAppUserModelIdForFlavor,
 } from "../scripts/desktop-product-identity.mjs";
 import {
-  MAE_DEV_APP_USER_MODEL_ID,
-  MAE_IDENTITY,
   ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV,
   isOfficialIdentityAuthorized,
 } from "../scripts/mae-identity.mjs";
 import { normalizeZCodeProductFlavor } from "@zcode/shared";
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
 
 /**
  * mae 默认身份与防误产守卫(specs/mae/README.md D10/D14、specs/mae/identity-isolation.md)。
@@ -24,30 +23,32 @@ import { normalizeZCodeProductFlavor } from "@zcode/shared";
  */
 describe("mae 默认身份与授权守卫(构建轴)", () => {
   it("全新克隆、零环境变量:默认身份是 mae(D14 翻转)", () => {
-    expect(resolveDesktopProductFlavor({})).toBe("mae");
-    expect(resolveDesktopProductIdentity({})).toBe(MAE_IDENTITY);
+    expect(resolveDesktopProductFlavor({})).toBe("mcode");
+    expect(resolveDesktopProductIdentity({})).toBe(MCODE_IDENTITY);
   });
 
   it("mae 身份常量与 D10 命名定稿一致", () => {
-    expect(MAE_IDENTITY).toEqual({
-      flavor: "mae",
-      appId: "dev.zcode-mae.app",
-      productName: "ZCode Mae",
-      linuxExecutableName: "zcode-mae",
-      linuxPackageName: "zcode-mae",
-      cuaHelperInstallVariant: "mae",
+    expect(resolveDesktopProductIdentity({})).toMatchObject({
+      flavor: "mcode",
+      appId: "dev.mcode.app",
+      productName: "mcode",
+      scheme: "mcode",
+      windowsOpenWorkspaceVerb: "mcode.openWorkspace",
+      linuxExecutableName: "mcode",
+      linuxPackageName: "mcode",
+      cuaHelperInstallVariant: "mcode",
     });
   });
 
   it("上游身份表注册了 mae 条目(挂接被 rebase 冲掉时本条变红)", () => {
-    expect(desktopProductIdentities.mae).toBe(MAE_IDENTITY);
+    expect(desktopProductIdentities.mcode).toBe(MCODE_IDENTITY);
   });
 
   it("ZCODE_ENV 是后端轴:production/test/未知环境未授权时都产出 mae 身份", () => {
     for (const zcodeEnv of ["production", "test", "staging", undefined]) {
       const env = zcodeEnv === undefined ? {} : { ZCODE_ENV: zcodeEnv };
-      expect(resolveDesktopProductFlavor(env)).toBe("mae");
-      expect(resolveDesktopProductIdentity(env)).toBe(MAE_IDENTITY);
+      expect(resolveDesktopProductFlavor(env)).toBe("mcode");
+      expect(resolveDesktopProductIdentity(env)).toBe(MCODE_IDENTITY);
     }
   });
 
@@ -62,7 +63,7 @@ describe("mae 默认身份与授权守卫(构建轴)", () => {
     }
     // 合法的关闭拼写不触发守卫,仍是默认 mae 身份。
     expect(resolveDesktopProductFlavor({ ZCODE_ENV: "production", ZCODE_PREVIEW_IDENTITY: "0" })).toBe(
-      "mae",
+      "mcode",
     );
   });
 
@@ -94,16 +95,16 @@ describe("mae 默认身份与授权守卫(构建轴)", () => {
   });
 
   it("mae 打包态 AUMID 与安装器 appId 一致(Windows Shell 单一身份)", () => {
-    expect(resolveWindowsAppUserModelIdForFlavor("mae")).toBe(MAE_IDENTITY.appId);
-    expect(resolveWindowsAppUserModelId({})).toBe(MAE_IDENTITY.appId);
-    expect(resolveWindowsAppUserModelId({ ZCODE_ENV: "production" })).toBe(MAE_IDENTITY.appId);
+    expect(resolveWindowsAppUserModelIdForFlavor("mcode")).toBe(MCODE_IDENTITY.appId);
+    expect(resolveWindowsAppUserModelId({})).toBe(MCODE_IDENTITY.appId);
+    expect(resolveWindowsAppUserModelId({ ZCODE_ENV: "production" })).toBe(MCODE_IDENTITY.appId);
   });
 
   it("mae 开发态使用独立 AUMID,与官方开发态、mae 打包态三方互不混淆", () => {
-    const maeDevAumid = resolveWindowsAppUserModelIdForFlavor("mae", { isPackaged: false });
-    expect(maeDevAumid).toBe(MAE_DEV_APP_USER_MODEL_ID);
+    const maeDevAumid = resolveWindowsAppUserModelIdForFlavor("mcode", { isPackaged: false });
+    expect(maeDevAumid).toBe("dev.mcode.app.dev");
     expect(maeDevAumid).not.toBe("cn.aminer.zcode");
-    expect(maeDevAumid).not.toBe(MAE_IDENTITY.appId);
+    expect(maeDevAumid).not.toBe(MCODE_IDENTITY.appId);
     // 官方身份的开发态 AUMID 保持上游行为。
     expect(resolveWindowsAppUserModelIdForFlavor("production", { isPackaged: false })).toBe(
       "cn.aminer.zcode",
@@ -111,7 +112,7 @@ describe("mae 默认身份与授权守卫(构建轴)", () => {
   });
 
   it("shared 层接受编译期注入的 mae flavor,不再回落官方 preview", () => {
-    expect(normalizeZCodeProductFlavor("mae", "production")).toBe("mae");
-    expect(normalizeZCodeProductFlavor("mae", "test")).toBe("mae");
+    expect(normalizeZCodeProductFlavor("mcode", "production")).toBe("mcode");
+    expect(normalizeZCodeProductFlavor("mcode", "test")).toBe("mcode");
   });
 });

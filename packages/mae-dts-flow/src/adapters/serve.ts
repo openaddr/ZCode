@@ -1,14 +1,17 @@
-import { mkdir, stat } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { createDtsFlowService } from "./serviceFactory.js";
 import type { DtsFlowService } from "../app/service.js";
-import { defaultConfigPath, loadConfig } from "./configLoader.js";
+import { loadConfig } from "./configLoader.js";
 import { startHttpFace } from "./http.js";
 import { SERVER_INFO_TOOL, createMcpStdioFace, type McpFaceHandlers } from "./mcpStdio.js";
 import { buildFlowToolHandlers } from "./mcpTools.js";
 
 interface ServeArgs {
   config?: string;
+  dataRoot?: string;
   port?: number;
   stdio: boolean;
   mock: boolean;
@@ -22,13 +25,15 @@ function parseArgs(argv: readonly string[]): ServeArgs {
       args.stdio = true;
     } else if (arg === "--mock") {
       args.mock = true;
-    } else if (arg === "--config" || arg === "--port") {
+    } else if (arg === "--config" || arg === "--data-root" || arg === "--port") {
       const value = argv[index + 1];
       if (value === undefined || value.startsWith("--")) {
         throw new Error(`${arg} 需要参数`);
       }
       if (arg === "--config") {
         args.config = value;
+      } else if (arg === "--data-root") {
+        args.dataRoot = value;
       } else {
         args.port = Number.parseInt(value, 10);
         if (!Number.isInteger(args.port)) throw new Error(`--port 非法: ${value}`);
@@ -43,18 +48,20 @@ function parseArgs(argv: readonly string[]): ServeArgs {
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
-  // 无 --config 时探缺省配置文件(设置分区「DTS 问题流」的落盘位置,#63);不存在=全缺省启动。
-  const configPath = args.config ?? (await stat(defaultConfigPath()).then(() => defaultConfigPath(), () => undefined));
-  const config = await loadConfig({ configPath });
-  if (args.mock) config.platform = "mock";
+  if (!args.dataRoot) throw new Error("DTS 服务需要 --data-root");
+  const configPath = args.config && resolve(args.config);
+  const config = await loadConfig({ dataRoot: args.dataRoot, configPath, mock: args.mock });
   await mkdir(config.dataDir, { recursive: true });
 
-  const selfServePath = new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  // Windows 安装目录含空格或中文时，URL pathname 仍带百分号编码。
+  const selfServePath = fileURLToPath(import.meta.url);
   // 打包态自启(dist 产物,由 electron 充当 node):不要 --import tsx(包不在场),
   // 且 MCP 面以 ELECTRON_RUN_AS_NODE=1 拉起,否则 electron 裸壳会作为第二实例退出(#69 E2E 发现)。
   const isBundled = /[\\/]dist[\\/]/.test(selfServePath);
   const selfArgs = isBundled ? [selfServePath, "--stdio"] : ["--import", "tsx", selfServePath, "--stdio"];
-  if (args.config !== undefined) selfArgs.push("--config", args.config);
+  selfArgs.push("--data-root", args.dataRoot);
+  if (configPath) selfArgs.push("--config", configPath);
+  if (args.mock) selfArgs.push("--mock");
   const service = createDtsFlowService(config, {
     fetch,
     selfLauncher: {
@@ -68,7 +75,7 @@ async function main(): Promise<void> {
   const face = args.stdio ? null : await startHttpFace(service, { port: args.port ?? config.httpPort });
   if (face) {
     // 日志只走 stderr:--stdio 时 stdout 是 MCP 协议通道,任何非协议字节都会打断会话客户端。
-    console.error(`[mae-dts-flow] HTTP 面 http://127.0.0.1:${face.port} (platform=${config.platform}, 工号=${config.employeeId})`);
+    console.error(`[mae-dts-flow] HTTP 面 http://127.0.0.1:${face.port} (platform=${config.platform})`);
   }
 
   if (args.stdio) {

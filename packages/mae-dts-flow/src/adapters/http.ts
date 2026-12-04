@@ -15,7 +15,7 @@ export interface StartedHttpFace {
 }
 
 /**
- * HTTP 面:zcode-mae UI 的唯一数据通道;凭据只在此进程内消费,响应永不携带 token 内容。
+ * HTTP 面:mcode UI 的唯一数据通道;凭据只在此进程内消费,响应永不携带 token 内容。
  * 路由全部显式白名单;未知路径 404;处理异常 fail-loud 成 JSON 错误。
  */
 export function startHttpFace(service: DtsFlowService, options: HttpFaceOptions = {}): Promise<StartedHttpFace> {

@@ -150,3 +150,14 @@
 | 2026-12-04 | `packages/ui/src/v4/SessionPane.tsx`（DTS 阶段挂载）和 `packages/desktop/wdio.conf.ts`（验收超时） | 同步重接 | 上游 v4 将状态面板改为状态胶囊。DTS 阶段跟随会话底部区域继续显示在输入框上方，由原组件轮询台账。保留 mae 验收用例的 45 分钟构建与双进程测试预算，接入上游统一的最大超时选择。 |
 | 2026-12-04 | `desktopApplicationLocaleBootstrap.ts`、`compactLogArchive.ts`、CLI `memory-diagnostics/index.ts` | 数据隔离 | v4 启动语言复用现有桌面启动设置文件解析。诊断写入沿用 Agent 存储根，归档采用对应的桌面数据根。三处均有回归测试。 |
 | 2026-12-04 | `packages/shared/src/mae/contract.ts`、Desktop Main/Host、帮助菜单与 `aboutUpstreamBase.ts` | v4 兼容 | 官方预装流程采用同一身份准入，保持 mae 启动的外联静默。关于页上游基线标签沿用桌面菜单中英回退策略。 |
+
+
+### mcode Windows 首发
+
+| 文件 | 用途 |
+| --- | --- |
+| `packages/desktop/electron-builder.config.js`、`packages/desktop/build/installer.nsh`、`packages/desktop/scripts/desktop-product-identity.*`、`packages/desktop/vite.config.ts` | 构建、安装注册、AUMID 与首屏名称投影同一产品身份。 |
+| `packages/desktop/src/main/desktop*Bootstrap.ts`、`desktopRuntimeEnv.ts`、`packages/services/src/{paths.ts,setting/settingService.ts}`、Agent context | Main 装配产品根，固定设置、会话、用户指令与 profile 按所有者解析，子进程接收绝对路径。 |
+| Desktop 深链接、Explorer 与 Finder 适配器、`packages/web/src/share/conversationSharePreviewClient.ts` | 注册与链接生成使用产品 scheme，Explorer 使用产品动作键。 |
+| 启动标题、关于页、菜单及 `packages/ui/src/i18n/localeMessages.ts` | 当前产品文案共享 mcode 显示名。 |
+| `packages/mae-dts-flow/src` 与 Desktop DTS 装配 | DTS 根通过公开接口传递，HTTP、stdio、设置与问题工作区同根。 |

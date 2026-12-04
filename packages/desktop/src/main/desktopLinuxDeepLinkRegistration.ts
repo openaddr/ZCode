@@ -8,14 +8,14 @@ import {
   type LinuxDeepLinkRegistrationLogger,
 } from "./desktopLinuxXdg.js";
 
-// mae: Linux 协议注册走自有 zcode-mae scheme(#10)——desktop 文件名随 scheme 隔离,
+// mae: Linux 协议注册走自有 mcode scheme(#10)——desktop 文件名随 scheme 隔离,
 // 避免用户级条目与官方 zcode.desktop 互相遮蔽(specs/mae/identity-isolation.md)
-import { MAE_DEEP_LINK_SCHEME } from "@zcode/shared/mae";
+import { MCODE_IDENTITY, resolveDesktopDeepLinkScheme } from "@zcode/shared/mcode-identity";
 // mae: desktop entry 图标名随身份路由(#12 收口 #10 登记遗留)
 import { ZCODE_PRODUCT_FLAVOR } from "@zcode/shared";
 
-const LINUX_DEEP_LINK_DESKTOP_FILE = `${MAE_DEEP_LINK_SCHEME}.desktop`;
-const LINUX_DEEP_LINK_MIME_TYPE = `x-scheme-handler/${MAE_DEEP_LINK_SCHEME}`;
+const LINUX_DEEP_LINK_DESKTOP_FILE = `${resolveDesktopDeepLinkScheme(ZCODE_PRODUCT_FLAVOR)}.desktop`;
+const LINUX_DEEP_LINK_MIME_TYPE = `x-scheme-handler/${resolveDesktopDeepLinkScheme(ZCODE_PRODUCT_FLAVOR)}`;
 // 归属标记：用于识别用户级 desktop entry 是否由本应用写入（历史所有版本都带这行 Comment）。
 const LINUX_DESKTOP_ENTRY_OWNERSHIP_MARKER = "Comment=ZCode Desktop App";
 
@@ -67,7 +67,7 @@ export function resolveLinuxDeepLinkCommand(params: {
 
   return {
     executablePath: appImagePath,
-    // AppImage 的 zcode-mae:// 回调会由 xdg-open 按 .desktop Exec 二次启动。
+    // AppImage 的 mcode:// 回调会由 xdg-open 按 .desktop Exec 二次启动。
     // 用户手动启动时附加的 sandbox/GPU 参数不会自动继承，二次启动可能在 Electron 初始化前崩溃。
     // 这里只持久化影响启动成败的 allowlist 参数，避免把 deep link URL、调试端口或工作区路径写死。
     args: resolveAppImageDeepLinkArgs(params.argv ?? []),
@@ -116,8 +116,8 @@ export function createLinuxDeepLinkDesktopEntry(params: {
   iconName?: string;
 }): string {
   const productName = params.productName ?? "ZCode";
-  // mae: 图标名随身份——mae 用 zcode-mae 与官方 hicolor zcode.png 解耦(#10 遗留,#12 收口)
-  const iconName = params.iconName ?? (ZCODE_PRODUCT_FLAVOR === "mae" ? "zcode-mae" : "zcode");
+  // mae: 图标名随身份——mae 用 mcode 与官方 hicolor zcode.png 解耦(#10 遗留,#12 收口)
+  const iconName = params.iconName ?? (ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor ? MCODE_IDENTITY.linuxExecutableName : "zcode");
   const command = {
     executablePath: params.executablePath,
     args: params.args ?? [],
@@ -242,7 +242,7 @@ export function registerLinuxDeepLinkProtocol(options: RegisterLinuxDeepLinkProt
 
   // 用户级 desktop entry 在 XDG
   // 解析中永远优先于系统级同名条目。rpm/deb 安装后，旧 AppImage 写入的用户级条目会把
-  // /usr/share/applications/zcode-mae.desktop 持续遮蔽，快捷方式和 zcode-mae:// deep link 一直
+  // /usr/share/applications/mcode.desktop 持续遮蔽，快捷方式和 mcode:// deep link 一直
   // 指向旧 AppImage（文件还在时）或直接失效（文件被删后），只有手动跑一次新版才会被覆盖。
   // 现在只要检测到系统级同 ID 条目：
   // - 系统安装形态（rpm/deb）运行时：清掉本应用写入的遗留用户级条目，且不再写用户级；

@@ -11,6 +11,7 @@ SilentInstall silent
 !include "LogicLib.nsh"
 
 !define APP_FILENAME "ZCode"
+!define PRODUCT_NAME "ZCode"
 !define APP_EXECUTABLE_FILENAME "ZCode.exe"
 !define APP_ID "dev.zcode.preserve-files-smoke"
 !define UNINSTALL_REGISTRY_KEY "Software\\ZCode\\InstallerPreserveFilesSmoke"

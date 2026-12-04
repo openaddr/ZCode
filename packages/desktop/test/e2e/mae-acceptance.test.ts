@@ -47,9 +47,9 @@ import {
  *
  * 1. 零交集(AC1):对官方 `%APPDATA%\ZCode`、`~/.zcode`(排除 D3 定稿有意共享
  *    子树 commands/cli-log/cli-rollout/cli-debug)做启动前后快照 diff,断言零
- *    added/removed/changed(缺失保持缺失);同时断言 mae 侧 `%APPDATA%\ZCode Mae`
- *    与 `~/.zcode-mae/.zcode` 被创建/写入。
- * 2. 单实例自洽(AC2):Electron 实例锁派生自 userData(`%APPDATA%\ZCode Mae`
+ *    added/removed/changed(缺失保持缺失);同时断言 mae 侧 `%LOCALAPPDATA%\mcode\profile`
+ *    与 `~/.mcode/.zcode` 被创建/写入。
+ * 2. 单实例自洽(AC2):Electron 实例锁派生自 userData(`%LOCALAPPDATA%\mcode\profile`
  *    下的 lockfile);第二实例必须快速退出、首实例存活、进程数不变(新窗口必然
  *    带动 renderer 进程上涨,进程数是"不新建窗口"的 locale 无关机械证据)。
  * 3. 启动网络审计(AC3):本地 MITM 抓包代理(Chromium `--proxy-server` + Node 侧
@@ -57,7 +57,7 @@ import {
  *    (zcode.z.ai/bigmodel.cn/z.ai/api.z.ai/cdn-zcode.z.ai)零命中,请求清单
  *    写入测试产物。OS 级全进程抓包(绕过 proxy 的原生流量)仍属 #4 人工步骤。
  *
- * 前提:本机不能有正在运行的 zcode-mae 实例(before 里 fail-closed)。官方 ZCode
+ * 前提:本机不能有正在运行的 mcode 实例(before 里 fail-closed)。官方 ZCode
  * 实例若同时运行,其对 `%APPDATA%\ZCode` 的自身写入(session/、rum-electron-store/)
  * 无法与被测对象归因区分——此时该两棵官方自噪声子树从零交集 diff 豁免并留痕
  * (lockfile/Preferences/任意新增条目仍严格);`~/.zcode` 不豁免,官方自身写入造成
@@ -107,17 +107,18 @@ windowsDescribe("mae 全局验收: 双装零交集与启动无官方外联(#34)"
     mkdirSync(ARTIFACT_DIR, { recursive: true });
     realHomePaths = resolveMaeAcceptanceRealHomePaths();
     const { appDataRoaming, userHome } = realHomePaths;
-    maeUserDataDir = join(appDataRoaming, "ZCode Mae");
-    maeDataRootDir = join(userHome, ".zcode-mae", ".zcode");
+    const localAppData = process.env.LOCALAPPDATA?.trim() || join(userHome, "AppData", "Local");
+    maeUserDataDir = join(localAppData, "mcode", "profile");
+    maeDataRootDir = join(localAppData, "mcode", ".zcode");
     maeDirectoryPlans = [
       {
         exclusions: [],
-        label: "%APPDATA%\\ZCode Mae(mae Electron userData)",
+        label: "%LOCALAPPDATA%\\mcode\\profile(Electron userData)",
         root: maeUserDataDir,
       },
       {
         exclusions: [],
-        label: "~/.zcode-mae/.zcode(mae 业务数据根)",
+        label: "%LOCALAPPDATA%\\mcode\\.zcode(业务数据根)",
         root: maeDataRootDir,
       },
     ];

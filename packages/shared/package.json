@@ -41,7 +41,8 @@
     "./preinstalled-tools": "./src/preinstalled-tools/contract.ts",
     "./preinstalled-tools/node": "./src/preinstalled-tools/node.ts",
     "./credential-security": "./src/credential-security/module.ts",
-    "./mae": "./src/mae/index.ts"
+    "./mae": "./src/mae/index.ts",
+    "./mcode-identity": "./src/mae/productIdentity.mjs"
   },
   "scripts": {
     "lint": "oxlint",

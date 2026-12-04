@@ -8,7 +8,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { resolveZCodeEndpointOrigin } from "@zcode/shared/zcodeEndpoint";
 import { pdfJsCMapsPlugin } from "../ui/vite/pdfJsCMapsPlugin.js";
 import { getBuildMetadata } from "./scripts/build-metadata.mjs";
-import { resolveDesktopProductFlavor } from "./scripts/desktop-product-identity.mjs";
+import { desktopProductIdentities, resolveDesktopProductFlavor } from "./scripts/desktop-product-identity.mjs";
 
 // 动态加载仓库根的构建工具，避免配置打包后其 import.meta.dirname 被重定位到 desktop。
 // 构建期可选能力（ARMS、事件上报、自动更新），见 docs/desktop/build-time-optional-capabilities.md
@@ -190,7 +190,13 @@ export default defineConfig(({ command, mode }) => {
   });
   const codingPlanWebviewOrigin =
     env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? process.env.VITE_CODING_PLAN_WEBVIEW_ORIGIN ?? "";
-  const plugins = [
+  const plugins: Plugin[] = [
+    // mae: 首屏标题随构建身份，在加载 renderer 之前生效。
+    {
+      name: "desktop:product-title",
+      transformIndexHtml: (html) =>
+        html.replace("<title>ZCode</title>", `<title>${desktopProductIdentities[zcodeProductFlavor].productName}</title>`),
+    },
     // 仅开发服务器装配，所有 build 都不注入；后端 ZCODE_ENV 不决定是否开启开发工具。
     ...(command === "serve" && mode !== "production" && env.ZCODE_REACT_SCAN !== "0"
       ? [createReactScanDevPlugin()]

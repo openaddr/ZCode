@@ -6730,7 +6730,7 @@ const zhCN: Record<string, string> = {
   "workspace.openDtsList": "DTS列表",
   // mae: 设置分区「DTS 问题流」(票 D,#63)
   "settings.dtsFlow.title": "DTS 问题流",
-  "settings.dtsFlow.subtitle": "配置云平台连接与拉单身份;保存写入 ~/.zcode-mae/dts-flow/config.json。",
+  "settings.dtsFlow.subtitle": "配置云平台连接和拉单身份。",
   "settings.dtsFlow.baseUrl": "云平台地址",
   "settings.dtsFlow.employeeId": "工号",
   "settings.dtsFlow.employeeIdPlaceholder": "拉单 owner 与分支名因子",

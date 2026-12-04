@@ -1,6 +1,6 @@
 /**
  * mae: 设置分区「DTS 问题流」——云平台地址/工号/数据源连接配置(票 D,openaddr/ZCode#63)。
- * 保存写缺省配置文件 ~/.zcode-mae/dts-flow/config.json(经桌面 IPC);服务状态卡实时探测。
+ * 配置由桌面 IPC 保存，服务状态卡实时探测。
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 

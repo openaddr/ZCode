@@ -23,21 +23,21 @@ describe("parseReleaseArgs", () => {
 describe("findInstallerArtifact(恰有一个语义)", () => {
   const DIST = [
     "win-unpacked", // 目录,readdirSync 会混进来
-    "ZCode Mae-2026.1107.0-win-x64.exe",
-    "ZCode Mae-2026.1107.0-win-x64.exe.blockmap", // blockmap 不是资产
+    "mcode-2026.1107.0-win-x64.exe",
+    "mcode-2026.1107.0-win-x64.exe.blockmap", // blockmap 不是资产
     "builder-debug.yml",
     "latest.yml",
   ];
 
   it("按版本串定位安装包,排除 blockmap 与杂项", () => {
-    expect(findInstallerArtifact(DIST, "2026.1107.0")).toEqual(["ZCode Mae-2026.1107.0-win-x64.exe"]);
+    expect(findInstallerArtifact(DIST, "2026.1107.0")).toEqual(["mcode-2026.1107.0-win-x64.exe"]);
   });
 
   it("旧版本产物不碍事;零个与多个都是发版闸要红出的形状", () => {
     expect(findInstallerArtifact(DIST, "2026.1023.0")).toEqual([]);
     expect(
       findInstallerArtifact(
-        [...DIST, "ZCode Mae-2026.1107.0-win-x64 (1).exe"],
+        [...DIST, "mcode-2026.1107.0-win-x64 (1).exe"],
         "2026.1107.0",
       ),
     ).toHaveLength(2);
@@ -59,7 +59,7 @@ describe("originSlug(--repo 实参解析,#89)", () => {
 
 describe("readInstallerVersion(latest.yml 对账)", () => {
   it("抽 version 行;多行 yml 里也能抽到", () => {
-    expect(readInstallerVersion("version: 2026.1107.0\npath: ZCode Mae-2026.1107.0-win-x64.exe\n")).toBe(
+    expect(readInstallerVersion("version: 2026.1107.0\npath: mcode-2026.1107.0-win-x64.exe\n")).toBe(
       "2026.1107.0",
     );
     expect(

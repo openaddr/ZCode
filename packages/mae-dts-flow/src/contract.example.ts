@@ -10,9 +10,9 @@ import {
   type IssueLedger,
 } from "./contract.js";
 
-export async function exampleDtsFlowService(configPath: string | undefined): Promise<void> {
-  const config = await loadConfig({ configPath });
-  const service: DtsFlowService = createDtsFlowService(config, { fetch, selfLauncher: { command: "node", args: ["serve.ts", "--stdio"] } });
+export async function exampleDtsFlowService(dataRoot: string, configPath?: string): Promise<void> {
+  const config = await loadConfig({ dataRoot, configPath });
+  const service: DtsFlowService = createDtsFlowService(config, { fetch, selfLauncher: { command: "node", args: ["serve.ts", "--stdio", "--data-root", dataRoot] } });
 
   const ledger: IssueLedger = await service.createIssue({ ticket: "DTS-2026-1001" });
   await recordStage(config.dataDir, ledger.ticket, "dts_info", "done");

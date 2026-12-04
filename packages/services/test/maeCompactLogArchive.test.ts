@@ -6,7 +6,7 @@ import { prepareCompactLogArchive } from "../src/feedback/compactLogArchive.js";
 import { createFeedbackDiagnosticArchive } from "../src/feedback/feedbackLogArchive.js";
 import { setDataBaseDir } from "../src/paths.js";
 
-const product = vi.hoisted(() => ({ flavor: "mae" as "mae" | "production" }));
+const product = vi.hoisted(() => ({ flavor: "mcode" as "mcode" | "production" }));
 
 vi.mock("@zcode/shared", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@zcode/shared")>()),
@@ -24,14 +24,14 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it.each(["mae", "production"] as const)("%s 反馈归档使用对应的内存诊断目录", async (flavor) => {
+it.each(["mcode", "production"] as const)("%s 反馈归档使用对应的内存诊断目录", async (flavor) => {
   product.flavor = flavor;
   const maeDataBase = join(tmpdir(), "mae-data-fixture");
   setDataBaseDir(maeDataBase);
 
   await prepareCompactLogArchive();
 
-  const diagnosticHome = flavor === "mae" ? maeDataBase : homedir();
+  const diagnosticHome = flavor === "mcode" ? maeDataBase : homedir();
   expect(createFeedbackDiagnosticArchive).toHaveBeenCalledWith(
     expect.objectContaining({
       sources: expect.arrayContaining([

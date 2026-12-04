@@ -42,6 +42,8 @@ import {
 import { getElectronAppPath, isElectronAppPackaged } from "./desktopElectronApp.js";
 // mae: 运行名链委托自有身份模块(specs/mae/identity-isolation.md,与构建侧共用同一常量出口)
 import { resolveMaeRuntimeApplicationName } from "../../scripts/mae-identity.mjs";
+import { MCODE_IDENTITY, MCODE_PRODUCT_ROOT_ENV } from "@zcode/shared/mcode-identity";
+import { getDesktopMcodeProductRoot } from "./desktopDataBaseDirBootstrap.js";
 
 declare const __ZCODE_PACKAGED_AGENT_TELEMETRY_ENV__: Readonly<Record<string, string>> | undefined;
 
@@ -54,7 +56,7 @@ export const desktopRuntimeEnv: ZCodeRuntimeEnv = isLocalDevelopmentRuntime
 export const isPreviewPackagedRuntime =
   !isLocalDevelopmentRuntime && ZCODE_PRODUCT_FLAVOR === "preview";
 // mae: mae 打包身份判定(运行名链/helper 变体随身份隔离,specs/mae/identity-isolation.md)
-export const isMaePackagedRuntime = !isLocalDevelopmentRuntime && ZCODE_PRODUCT_FLAVOR === "mae";
+export const isMaePackagedRuntime = !isLocalDevelopmentRuntime && ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor;
 
 function readRuntimeEnvOverride(name: string): string | undefined {
   return process.env[name]?.trim() || undefined;
@@ -70,7 +72,7 @@ function isTruthyRuntimeEnvOverride(name: string): boolean {
 // 这里允许测试显式隔离运行时身份，正常桌面/远控路径保持原来的默认值。
 export const runtimeApplicationName =
   readRuntimeEnvOverride("ZCODE_DESKTOP_APPLICATION_NAME") ??
-  // mae: 运行名链委托 mae 身份模块(ZCode Mae / ZCode Mae Dev / 官方身份,D10)
+  // mae: 运行名链委托 mae 身份模块(mcode / mcode-dev / 官方身份,D10)
   resolveMaeRuntimeApplicationName({
     isLocalDevelopmentRuntime,
     productFlavor: ZCODE_PRODUCT_FLAVOR,
@@ -82,11 +84,14 @@ export const runtimeHomePath = readRuntimeEnvOverride("ZCODE_DESKTOP_HOME_DIR");
 export const shouldUseElectronDefaultUserDataPath = isTruthyRuntimeEnvOverride(
   "ZCODE_DESKTOP_USE_ELECTRON_DEFAULT_USER_DATA",
 );
+const mcodeProductRoot = getDesktopMcodeProductRoot();
 export const runtimeUserDataPath =
   readRuntimeEnvOverride("ZCODE_DESKTOP_USER_DATA_DIR") ??
   (shouldUseElectronDefaultUserDataPath
     ? undefined
-    : join(getElectronAppPath("appData"), runtimeApplicationName));
+    : mcodeProductRoot
+      ? join(mcodeProductRoot, "profile")
+      : join(getElectronAppPath("appData"), runtimeApplicationName));
 export const runtimeSessionDataPath =
   readRuntimeEnvOverride("ZCODE_DESKTOP_SESSION_DATA_DIR") ??
   (runtimeUserDataPath ? join(runtimeUserDataPath, "session") : undefined);
@@ -568,9 +573,9 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
             )
           ? rawInheritedEnv.ZCODE_CUA_BUNDLED_HELPER_APP_PATH?.trim() ||
             join(
-              // mae: 开发态 helper 兜底 mae 化——mae 运行时数据根为 ~/.zcode-mae,防开发调试污染官方目录(#9)
+              // mae: 开发态 helper 兜底 mae 化——mae 运行时数据根为 mcode 产品根,防开发调试污染官方目录(#9)
               rawInheritedEnv.ZCODE_HOME?.trim() ||
-                (ZCODE_PRODUCT_FLAVOR === "mae"
+                (ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor
                   ? getZCodeDataRootDir()
                   : join(homedir(), ".zcode")),
               "computer-use",
@@ -630,8 +635,8 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
     // Preview 与生产版共享任务、配置和凭据，但不同版本的 Helper 不能互相覆盖或触发降级保护。
     // 只隔离 computer-use 下的运行组件，不改写 ZCODE_HOME / ZCODE_DATA_BASE_DIR 业务数据根。
     ...(isPreviewPackagedRuntime ? { ZCODE_CUA_HELPER_INSTALL_VARIANT: "preview" } : {}),
-    // mae: mae 身份的 helper 安装变体(D10 cuaHelperInstallVariant=mae),与 production/preview 目录隔离
-    ...(isMaePackagedRuntime ? { ZCODE_CUA_HELPER_INSTALL_VARIANT: "mae" } : {}),
+    // mae: mcode 的 Helper 安装目录由产品身份派生。
+    ...(isMaePackagedRuntime ? { ZCODE_CUA_HELPER_INSTALL_VARIANT: MCODE_IDENTITY.cuaHelperInstallVariant } : {}),
     // Dynamic Workflow 灰度的本地覆盖：Main 决策后写入，production 包为空对象（继承值已在上面删除）。
     ...dynamicWorkflowModeHostEnv,
     // 模型请求默认 header 由 agent 进程构造，过去只继承 shell env 导致桌面启动时拿不到 app 版本。
@@ -641,12 +646,13 @@ export function buildHostProcessEnv(hostProcessLocalEnv: Record<string, string>)
     // 工作树或根据安装路径猜测；否则同一产品版本的不同修复包无法在 ARMS 中区分。
     [ZCODE_BUILD_COMMIT_ID_ENV]: ZCODE_COMMIT,
     ...(dataBaseDir !== homedir() ? { ZCODE_DATA_BASE_DIR: dataBaseDir } : {}),
+    ...(mcodeProductRoot ? { [MCODE_PRODUCT_ROOT_ENV]: mcodeProductRoot } : {}),
     // mae: 注入 CLI 存储根环境变量(mae 数据根)——Agent 侧 exec 输出/剪贴板/SEA 运行时/插件与技能存储
     // 已读 ZCODE_STORAGE_DIR,随轴落 mae 树(#24);官方身份不注入,保留上游 ~/.zcode 语义。
     // 会话 DB(内嵌 agent 每次启动 open 的 SqliteSessionStore)不吃存储根变量,
     // 单独注入其 env 覆盖轴(env-config.adapter 的 SESSION_DB_PATH),防 sqlite 版本错位互踩(#24 核实结论)。
     // 会话邮箱(create-app 的 ZCODE_MAILBOX_ROOT 默认 ~/ 值)同轴注入 mae 数据根,不落官方 ~/.zcode/mailbox(#31)。
-    ...(ZCODE_PRODUCT_FLAVOR === "mae"
+    ...(ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor
       ? {
           ZCODE_STORAGE_DIR: getZCodeDataRootDir(),
           ZCODE_SESSION_DB_PATH: join(getZCodeDataRootDir(), "cli", "db", "db.sqlite"),

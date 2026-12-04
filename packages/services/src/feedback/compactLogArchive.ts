@@ -1,3 +1,4 @@
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -24,7 +25,7 @@ export async function prepareCompactLogArchive(options?: {
   }
   // mae: 诊断归档与 Agent 写入使用同一数据根，避免收录官方实例的日志。
   const diagnosticsRoot =
-    ZCODE_PRODUCT_FLAVOR === "mae" ? getZCodeDataRootDir() : join(homedir(), ".zcode");
+    ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor ? getZCodeDataRootDir() : join(homedir(), ".zcode");
   return createFeedbackDiagnosticArchive({
     sources: [
       {

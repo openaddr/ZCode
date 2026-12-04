@@ -46,6 +46,7 @@ export function resolveMaeAcceptanceRealHomePaths(
  */
 const MAE_CHILD_ENV_REMOVAL_KEYS: readonly string[] = [
   "ZCODE_DATA_BASE_DIR",
+  "MCODE_PRODUCT_ROOT",
   "ZCODE_DESKTOP_APPLICATION_NAME",
   "ZCODE_DESKTOP_HOME_DIR",
   "ZCODE_DESKTOP_SESSION_DATA_DIR",
@@ -214,7 +215,7 @@ export async function waitForPathToExist(
   await waitForMaeCondition(`路径出现 ${path}`, () => existsSync(path), { timeoutMs });
 }
 
-/** 统计指定 image(如 ZCode Mae.exe)的进程数;新开窗口会带动 renderer 进程数上涨。 */
+/** 统计指定 image(如 mcode.exe)的进程数;新开窗口会带动 renderer 进程数上涨。 */
 export async function countWindowsImageProcesses(imageName: string): Promise<number> {
   const { stdout } = await execFileAsync(
     "tasklist",
@@ -229,7 +230,7 @@ export async function assertNoRunningMaeAppInstances(imageName: string): Promise
   const count = await countWindowsImageProcesses(imageName);
   if (count > 0) {
     throw new Error(
-      `[mae-acceptance] 检测到 ${count} 个已在运行的 ${imageName}:请先退出本机 zcode-mae 实例再跑验收(否则单实例/零交集断言对象失真)`,
+      `[mae-acceptance] 检测到 ${count} 个已在运行的 ${imageName}:请先退出本机 mcode 实例再跑验收(否则单实例/零交集断言对象失真)`,
     );
   }
 }

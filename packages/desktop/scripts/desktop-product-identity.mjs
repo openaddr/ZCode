@@ -6,7 +6,8 @@
 export const ZCODE_PREVIEW_IDENTITY_ENV = "ZCODE_PREVIEW_IDENTITY";
 
 // mae: 身份常量/默认翻转/授权守卫委托自有模块 mae-identity.mjs(specs/mae/identity-isolation.md)
-import { MAE_DEV_APP_USER_MODEL_ID, MAE_IDENTITY, resolveMaeAwareProductFlavor } from "./mae-identity.mjs";
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
+import { resolveMaeAwareProductFlavor } from "./mae-identity.mjs";
 
 const PRODUCTION_IDENTITY = Object.freeze({
   flavor: "production",
@@ -29,7 +30,7 @@ const PREVIEW_IDENTITY = Object.freeze({
 export const desktopProductIdentities = Object.freeze({
   production: PRODUCTION_IDENTITY,
   preview: PREVIEW_IDENTITY,
-  mae: MAE_IDENTITY, // mae: 默认身份(D10/D14,specs/mae/identity-isolation.md)
+  [MCODE_IDENTITY.flavor]: MCODE_IDENTITY, // mae: 首发默认身份
 });
 
 function normalizeDesktopZCodeEnv(env) {
@@ -97,10 +98,10 @@ export function resolveDesktopArtifactSuffix(env = process.env) {
 export function resolveWindowsAppUserModelIdForFlavor(flavor, runtime = { isPackaged: true }) {
   if (runtime.isPackaged === false) {
     // mae: 开发态 AUMID 随身份隔离,mae 开发快捷方式不污染官方/打包 Shell 身份
-    return flavor === "mae" ? MAE_DEV_APP_USER_MODEL_ID : "cn.aminer.zcode";
+    return flavor === MCODE_IDENTITY.flavor ? MCODE_IDENTITY.development.appId : "cn.aminer.zcode";
   }
   return desktopProductIdentities[
-    flavor === "preview" ? "preview" : flavor === "mae" ? "mae" : "production"
+    flavor
   ].appId;
 }
 

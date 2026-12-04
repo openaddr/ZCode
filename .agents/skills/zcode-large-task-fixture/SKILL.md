@@ -18,7 +18,7 @@ It writes both persistence layers:
 
 1. `--root <path>` 显式指定
 2. `ZCODE_STORAGE_DIR` 环境变量（与桌面运行时同轴）
-3. mae 身份（默认）：`~/.zcode-mae/.zcode`（D3 隔离红线——严禁写入官方 `~/.zcode`）
+3. mcode 身份（默认）使用显式产品根，Windows 正式版缺省为 `%LOCALAPPDATA%\mcode\.zcode`。为开发态生成时传入 `--root`。
 4. 官方身份（显式 `ZCODE_ALLOW_OFFICIAL_IDENTITY=1`）：`~/.zcode`
 
 The generated task is synthetic test data. Always back up before writing and record the manifest path.

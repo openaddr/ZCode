@@ -16,6 +16,7 @@ import {
   USER_INSTRUCTIONS_MAX_BYTES,
   USER_INSTRUCTIONS_TOO_LARGE_ERROR_CODE,
 } from "@zcode/shared";
+import { resolveMaeAwareUserHomeDir } from "@zcode/shared/mae";
 import { atomicWritePrivateTextFile } from "@zcode/shared/node";
 import type { ISettingService, WorkspaceSettingsProjection } from "./setting.js";
 import { normalizeSettingsPatch } from "#src/setting/normalizeSettingsPatch.js";
@@ -52,13 +53,8 @@ const debugLog = (...args: unknown[]) => {
 };
 
 function resolveUserHomeDir() {
-  // 独立桌面 Dev 实例已设置自己的 home，设置服务却仍写真实 HOME，
-  // 导致启动迁移和外观操作污染其他实例。与 Electron 的显式 home 覆盖保持一致。
-  const envHome =
-    process.env.ZCODE_DESKTOP_HOME_DIR?.trim() ||
-    process.env.HOME?.trim() ||
-    process.env.USERPROFILE?.trim();
-  return envHome && envHome.length > 0 ? envHome : homedir();
+  // mae: 配置与启动设置使用同一产品根，单独重定向业务存储时设置指针仍在默认根。
+  return resolveMaeAwareUserHomeDir() ?? homedir();
 }
 
 function defaultSettings(): AppSettings {

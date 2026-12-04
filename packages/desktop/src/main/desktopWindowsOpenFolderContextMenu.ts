@@ -1,14 +1,18 @@
 import { spawn } from "node:child_process";
 import { resolve } from "node:path";
-import { toZhOrEnLocale, type Locale } from "@zcode/shared";
+import { toZhOrEnLocale, ZCODE_PRODUCT_FLAVOR, ZCODE_PRODUCT_NAME, type Locale } from "@zcode/shared";
 
-const MENU_KEY_NAME = "ZCode.OpenInZCode";
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
+
+// mae: mcode 有自己的 Explorer 动作键，按界面语言刷新文案。
+const isMcode = ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor;
+const MENU_KEY_NAME = isMcode ? MCODE_IDENTITY.windowsOpenWorkspaceVerb : "ZCode.OpenInZCode";
 const DIRECTORY_MENU_KEY = `HKCU\\Software\\Classes\\Directory\\shell\\${MENU_KEY_NAME}`;
 const DRIVE_MENU_KEY = `HKCU\\Software\\Classes\\Drive\\shell\\${MENU_KEY_NAME}`;
 // 系统右键菜单只内置中英；其它界面语言用英文。
 const MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
-  "zh-CN": "在ZCode中打开",
-  "en-US": "Open in ZCode",
+  "zh-CN": `在${ZCODE_PRODUCT_NAME}中打开`,
+  "en-US": `Open in ${ZCODE_PRODUCT_NAME}`,
 };
 
 type Logger = {
@@ -84,7 +88,7 @@ export async function installWindowsOpenFolderContextMenu(options: {
   locale: Locale;
   logger: Logger;
 }): Promise<void> {
-  if (options.platform !== "win32") {
+  if (options.platform !== "win32" || (isMcode && options.isDefaultApp)) {
     return;
   }
 

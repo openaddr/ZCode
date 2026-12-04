@@ -1,18 +1,19 @@
+import { ZCODE_PRODUCT_FLAVOR, ZCODE_PRODUCT_NAME } from "@zcode/shared";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { toZhOrEnLocale, type Locale } from "@zcode/shared";
-// mae: Finder 服务打开的深链接走自有 zcode-mae scheme(隐蔽消费方,漏改静默失效,#10)
-import { MAE_DEEP_LINK_SCHEME } from "@zcode/shared/mae";
+// mae: Finder 服务打开的深链接走自有 mcode scheme(隐蔽消费方,漏改静默失效,#10)
+import { resolveDesktopDeepLinkScheme } from "@zcode/shared/mcode-identity";
 
-const WORKFLOW_NAME = "Open in ZCode.workflow";
+const WORKFLOW_NAME = `Open in ${ZCODE_PRODUCT_NAME}.workflow`;
 const WORKFLOW_BUNDLE_ID = "dev.zcode.app.finder-open-workflow";
 const WORKFLOW_VERSION = "5";
 // Finder 服务菜单只内置中英；其它界面语言用英文。
 const SERVICES_MENU_LABELS: Record<"zh-CN" | "en-US", string> = {
   "zh-CN": "在ZCode中打开",
-  "en-US": "Open in ZCode",
+  "en-US": `Open in ${ZCODE_PRODUCT_NAME}`,
 };
 
 const workflowScript = `first=""
@@ -25,7 +26,7 @@ done
 
 if [ -n "$first" ]; then
   encoded=$(/usr/bin/osascript -l JavaScript -e 'function run(argv) { return encodeURIComponent(argv[0]); }' "$first")
-  /usr/bin/open "${MAE_DEEP_LINK_SCHEME}://workspace/open?path=\${encoded}"
+  /usr/bin/open "${resolveDesktopDeepLinkScheme(ZCODE_PRODUCT_FLAVOR)}://workspace/open?path=\${encoded}"
 fi
 `;
 

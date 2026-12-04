@@ -7155,7 +7155,7 @@ const enUS: Record<string, string> = {
   "workspace.openDtsList": "DTS list",
   // mae: DTS issue flow settings section (ticket D, #63)
   "settings.dtsFlow.title": "DTS issue flow",
-  "settings.dtsFlow.subtitle": "Configure the cloud platform connection and ticket identity; saved to ~/.zcode-mae/dts-flow/config.json.",
+  "settings.dtsFlow.subtitle": "Configure the cloud platform connection and ticket identity.",
   "settings.dtsFlow.baseUrl": "Cloud platform address",
   "settings.dtsFlow.employeeId": "Employee ID",
   "settings.dtsFlow.employeeIdPlaceholder": "List owner and branch-name factor",

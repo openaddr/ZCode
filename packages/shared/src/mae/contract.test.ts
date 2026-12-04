@@ -28,7 +28,7 @@ describe("mae-external-silence contract", () => {
   it("官方预装工具下载仅向支持的产品身份开放", () => {
     expect(isPreinstalledToolsProductFlavor("production")).toBe(true);
     expect(isPreinstalledToolsProductFlavor("preview")).toBe(true);
-    expect(isPreinstalledToolsProductFlavor("mae")).toBe(false);
+    expect(isPreinstalledToolsProductFlavor("mcode")).toBe(false);
   });
 
   it("stripTelemetryEnv 剥离遥测键且不改写入参", () => {

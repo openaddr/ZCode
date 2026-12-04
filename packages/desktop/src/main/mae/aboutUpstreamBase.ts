@@ -1,7 +1,7 @@
 /**
  * mae 关于页上游基线展示(#11)——specs/mae/versioning-branding.md。
  *
- * "ZCode Mae <version> · 基于 ZCode <upstreamBase>" 双信息中的上游基线行:
+ * "mcode <version> · 基于 ZCode <upstreamBase>" 双信息中的上游基线行:
  * 展示文案与留空策略的唯一所有者;about.ts / aboutWindow.ts 只做薄挂接。
  * unknown(开发态/jj workspace 无 git 等场景)不渲染半截文案,留空即可。
  */

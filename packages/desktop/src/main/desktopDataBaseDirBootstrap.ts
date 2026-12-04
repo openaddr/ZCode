@@ -1,19 +1,31 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setDataBaseDir } from "@zcode/services/node";
 import { ZCODE_PRODUCT_FLAVOR } from "@zcode/shared";
 import { ZCODE_CREDENTIALS_FILE_ENV } from "@zcode/shared/credential-security";
 // mae: 数据根决策委托自有身份模块(specs/mae/identity-isolation.md,issue #9)
-import { resolveMaeDataRootBootstrap } from "../../scripts/mae-identity.mjs";
+import { resolveMaeAwareUserHomeDir } from "@zcode/shared/mae";
+import { MCODE_IDENTITY, MCODE_PRODUCT_ROOT_ENV } from "@zcode/shared/mcode-identity";
+import { resolveMcodeProductRoot } from "../../scripts/mae-identity.mjs";
+import { getElectronAppPath, isElectronAppPackaged } from "./desktopElectronApp.js";
 
-// mae: mae 身份的 bootstrap 默认 home 切到数据根 ~/.zcode-mae,setting.json 不落官方 ~/.zcode(#9)
-function resolveBootstrapHomePath(): string {
-  return resolveMaeDataRootBootstrap(ZCODE_PRODUCT_FLAVOR) ?? homedir();
+/** Main 决定产品根，Host/Agent 只读取 Main 传入的值。 */
+export function getDesktopMcodeProductRoot(): string | undefined {
+  if (ZCODE_PRODUCT_FLAVOR !== MCODE_IDENTITY.flavor) return undefined;
+  const override =
+    process.env[MCODE_PRODUCT_ROOT_ENV]?.trim() ||
+    process.env.ZCODE_DESKTOP_HOME_DIR?.trim() ||
+    process.env.ZCODE_DATA_BASE_DIR?.trim();
+  return override ? resolve(override) : resolveMcodeProductRoot({
+    isPackaged: isElectronAppPackaged(),
+    appData: getElectronAppPath("appData"),
+    localAppData: process.env.LOCALAPPDATA,
+  });
 }
 
 export function resolveBootstrapSettingsFile(
-  homePath: string = resolveBootstrapHomePath(),
+  homePath: string = getDesktopMcodeProductRoot() ?? resolveMaeAwareUserHomeDir() ?? homedir(),
 ): string {
   return join(homePath, ".zcode", "v2", "setting.json");
 }
@@ -53,15 +65,13 @@ export function applyEarlyDataBaseDirBootstrap(): string | null {
   // 与 Agent 会整体改用外部指定的凭据库（例如 Server 自有库）。Desktop 不是该变量的合法来源，
   // 在任何凭据读写方创建、Host fork 之前删除一次，Main、Host 与 Agent 都只用 Desktop 数据根。
   delete process.env[ZCODE_CREDENTIALS_FILE_ENV];
-  // mae: 启动早期显式设定数据基目录 ~/.zcode-mae(优先级高于 env;显式 ZCODE_DATA_BASE_DIR
-  // 覆盖轴保留给 e2e/调试)。同时注入 ZCODE_DESKTOP_HOME_DIR 把 settingService 的 setting.json
-  // 切到 mae 根并透传 Host,与官方 ~/.zcode 零交集(#9)
-  const maeDataBaseDir = resolveMaeDataRootBootstrap(ZCODE_PRODUCT_FLAVOR);
-  if (maeDataBaseDir) {
-    setDataBaseDir(maeDataBaseDir);
-    if (!process.env.ZCODE_DESKTOP_HOME_DIR?.trim()) {
-      process.env.ZCODE_DESKTOP_HOME_DIR = maeDataBaseDir;
-    }
+  // mae: 产品根随 Main 装配，独立于文件选择器使用的 OS home。
+  const productRoot = getDesktopMcodeProductRoot();
+  if (productRoot) {
+    process.env[MCODE_PRODUCT_ROOT_ENV] = productRoot;
+    setDataBaseDir(process.env.ZCODE_DATA_BASE_DIR?.trim() || productRoot);
+  } else {
+    delete process.env[MCODE_PRODUCT_ROOT_ENV];
   }
   const dataBaseDir = readBootstrapDataBaseDirFromDisk();
   if (dataBaseDir) {

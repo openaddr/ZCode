@@ -2,7 +2,7 @@
 
 一页以内。只写类型与测试表达不了的三样：模块存在的意图、不变量、与其它模块的交集在哪个 hook 点处理。
 
-意图：zcode-mae 独立版的「外联静默」唯一所有者（specs/mae/README.md D8/D9/D14，工单 #7）。
+mcode 的外联静默由本模块判定（specs/mae/README.md D8/D9/D14，工单 #7）。
 任何构建路径、任何环境默认静默——provider 目录本地化（仅 API-key 型第三方）、官方提供商
 目录后台刷新切断、遥测（OTLP/ARMS/事件上报）端点置空；官方云端外联仅在显式
 `ZCODE_ALLOW_OFFICIAL_IDENTITY=1` 时恢复，供上游对比验证。

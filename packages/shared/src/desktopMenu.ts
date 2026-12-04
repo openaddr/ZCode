@@ -1,3 +1,4 @@
+import { ZCODE_PRODUCT_NAME } from "./env.js";
 import type { Locale } from "./protocol.js";
 
 export const desktopMenuMessageIds = {
@@ -92,7 +93,7 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "titleBar.menu.app.hideOthers": "隐藏其他",
     "titleBar.menu.app.showAll": "全部显示",
     "titleBar.menu.app.quit": "退出 {appName}",
-    "titleBar.menu.help.about": "关于 ZCode",
+    "titleBar.menu.help.about": `关于 ${ZCODE_PRODUCT_NAME}`,
     "titleBar.menu.help.whatsNew": "更新日志",
     "titleBar.menu.help.checkForUpdates": "检查更新",
     "titleBar.menu.help.toggleDevTools": "切换开发者工具",
@@ -112,8 +113,8 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "desktopMenu.help.downloadingUpdateProgress": "正在下载更新... {progress}",
     "desktopMenu.help.restartToUpdate": "重启以更新（{version}）",
     "dock.menu.showCurrentWindow": "显示当前窗口",
-    "tray.tooltip": "ZCode",
-    "tray.menu.openZCode": "打开 ZCode",
+    "tray.tooltip": ZCODE_PRODUCT_NAME,
+    "tray.menu.openZCode": `打开 ${ZCODE_PRODUCT_NAME}`,
     "tray.menu.quit": "退出",
   },
   "en-US": {
@@ -144,7 +145,7 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "titleBar.menu.app.hideOthers": "Hide others",
     "titleBar.menu.app.showAll": "Show all",
     "titleBar.menu.app.quit": "Quit {appName}",
-    "titleBar.menu.help.about": "About ZCode",
+    "titleBar.menu.help.about": `About ${ZCODE_PRODUCT_NAME}`,
     "titleBar.menu.help.whatsNew": "What's new",
     "titleBar.menu.help.checkForUpdates": "Check for updates",
     "titleBar.menu.help.toggleDevTools": "Toggle developer tools",
@@ -164,8 +165,8 @@ export const desktopMenuMessages: Record<"zh-CN" | "en-US", DesktopMenuLocaleMes
     "desktopMenu.help.downloadingUpdateProgress": "Downloading update... {progress}",
     "desktopMenu.help.restartToUpdate": "Restart to update ({version})",
     "dock.menu.showCurrentWindow": "Show current window",
-    "tray.tooltip": "ZCode",
-    "tray.menu.openZCode": "Open ZCode",
+    "tray.tooltip": ZCODE_PRODUCT_NAME,
+    "tray.menu.openZCode": `Open ${ZCODE_PRODUCT_NAME}`,
     "tray.menu.quit": "Quit",
   },
 };

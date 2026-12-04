@@ -11,50 +11,51 @@ async function tempHome(): Promise<string> {
 }
 
 describe("loadConfig", () => {
-  it("mock 模式全缺省可启动,工号兜底 dev,目录落在 ~/.zcode-mae 下", async () => {
-    const home = await tempHome();
-    const mockConfig = await loadConfig({ homeDir: home, configPath: await writeConfig(home, { platform: "mock" }) });
+  it("mock 模式使用显式 DTS 根，工作区与工具各有子目录", async () => {
+    const dataRoot = await tempHome();
+    const mockConfig = await loadConfig({ dataRoot, configPath: await writeConfig(dataRoot, { platform: "mock" }) });
     expect(mockConfig.platform).toBe("mock");
     expect(mockConfig.employeeId).toBe("dev");
-    expect(mockConfig.dataDir).toBe(path.join(home, ".zcode-mae", "dts-flow"));
-    expect(mockConfig.binDir).toBe(path.join(home, ".zcode-mae", "bin"));
+    expect(mockConfig.dataDir).toBe(dataRoot);
+    expect(mockConfig.issuesRoot).toBe(path.join(dataRoot, "workspaces"));
+    expect(mockConfig.binDir).toBe(path.join(dataRoot, "bin"));
     expect(mockConfig.httpPort).toBe(8788);
   });
 
   it("缺 platform fail-loud 并指路;选了平台缺工号指 employeeId", async () => {
-    const home = await tempHome();
-    await expect(loadConfig({ homeDir: home })).rejects.toThrow(DtsFlowConfigError);
-    await expect(loadConfig({ homeDir: home })).rejects.toThrow(/platform/);
+    const dataRoot = await tempHome();
+    await expect(loadConfig({ dataRoot })).rejects.toThrow(DtsFlowConfigError);
+    await expect(loadConfig({ dataRoot })).rejects.toThrow(/platform/);
     const withPlatform = await loadConfig({
-      homeDir: home,
-      configPath: await writeConfig(home, { platform: "codehub" }),
+      dataRoot,
+      configPath: await writeConfig(dataRoot, { platform: "codehub" }),
     }).catch((error: DtsFlowConfigError) => error);
     expect((withPlatform as Error).message).toMatch(/employeeId/);
   });
 
   it("platform 非法值 fail-loud;退役 mock:true 映射 platform:\"mock\"", async () => {
-    const home = await tempHome();
+    const dataRoot = await tempHome();
     await expect(
-      loadConfig({ homeDir: home, configPath: await writeConfig(home, { employeeId: "ning", platform: "gitlab" }) }),
+      loadConfig({ dataRoot, configPath: await writeConfig(dataRoot, { employeeId: "ning", platform: "gitlab" }) }),
     ).rejects.toThrow(/platform 只允许/);
-    const legacy = await loadConfig({ homeDir: home, configPath: await writeConfig(home, { mock: true }) });
+    const legacy = await loadConfig({ dataRoot, configPath: await writeConfig(dataRoot, { mock: true }) });
     expect(legacy.platform).toBe("mock");
     expect(legacy.employeeId).toBe("dev");
   });
 
   it("配置文件字段生效;未知字段拒绝;直连时代退役键容忍忽略", async () => {
-    const home = await tempHome();
-    const configPath = await writeConfig(home, {
+    const dataRoot = await tempHome();
+    const configPath = await writeConfig(dataRoot, {
       employeeId: "ning",
       platform: "codehub",
       httpPort: 9999,
       cloudBaseUrl: "http://mae-flow.internal:8787/",
       unknownKey: true,
     });
-    await expect(loadConfig({ homeDir: home, configPath })).rejects.toThrow(/unknownKey/);
+    await expect(loadConfig({ dataRoot, configPath })).rejects.toThrow(/unknownKey/);
     const config = await loadConfig({
-      homeDir: home,
-      configPath: await writeConfig(home, {
+      dataRoot,
+      configPath: await writeConfig(dataRoot, {
         employeeId: "ning",
         platform: "codehub",
         httpPort: 9999,
@@ -70,14 +71,14 @@ describe("loadConfig", () => {
   });
 
   it("非法值 fail-loud:坏端口/坏 URL/给定的配置文件不存在", async () => {
-    const home = await tempHome();
+    const dataRoot = await tempHome();
     await expect(
-      loadConfig({ homeDir: home, configPath: await writeConfig(home, { employeeId: "ning", platform: "codehub", httpPort: 0 }) }),
+      loadConfig({ dataRoot, configPath: await writeConfig(dataRoot, { employeeId: "ning", platform: "codehub", httpPort: 0 }) }),
     ).rejects.toThrow(/httpPort/);
     await expect(
-      loadConfig({ homeDir: home, configPath: await writeConfig(home, { employeeId: "ning", platform: "codehub", cloudBaseUrl: "ftp://x" }) }),
+      loadConfig({ dataRoot, configPath: await writeConfig(dataRoot, { employeeId: "ning", platform: "codehub", cloudBaseUrl: "ftp://x" }) }),
     ).rejects.toThrow(/cloudBaseUrl/);
-    await expect(loadConfig({ homeDir: home, configPath: path.join(home, "nope.json") })).rejects.toThrow(/配置文件读取失败/);
+    await expect(loadConfig({ dataRoot, configPath: path.join(dataRoot, "nope.json") })).rejects.toThrow(/配置文件读取失败/);
   });
 });
 
@@ -87,11 +88,16 @@ async function writeConfig(home: string, values: Record<string, unknown>): Promi
   return file;
 }
 
-describe("defaultConfigPath", () => {
-  it("缺省配置路径 = <home>/.zcode-mae/dts-flow/config.json(设置分区落盘位置,#63)", () => {
-    const windowsPath = defaultConfigPath("C:/Users/x");
-    expect(windowsPath).toContain(".zcode-mae");
-    expect(windowsPath).toContain("dts-flow");
-    expect(windowsPath.endsWith(path.join("dts-flow", "config.json")) || windowsPath.endsWith("dts-flow\\config.json")).toBe(true);
+describe("DTS 默认配置", () => {
+  it("HTTP 与 stdio 可以用同一个 DTS 根读取桌面保存的配置", async () => {
+    const dataRoot = await tempHome();
+    const configFile = path.join(dataRoot, "config.json");
+    expect(defaultConfigPath(dataRoot)).toBe(configFile);
+    await writeFile(configFile, JSON.stringify({ platform: "mock", httpPort: 9275 }), "utf8");
+    await expect(loadConfig({ dataRoot })).resolves.toMatchObject({
+      platform: "mock",
+      httpPort: 9275,
+      dataDir: dataRoot,
+    });
   });
 });

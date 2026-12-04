@@ -8,7 +8,7 @@ const appMock = {
 
 // 编译期常量 ZCODE_PRODUCT_FLAVOR 决定运行身份;沿用 desktopRuntimeEnv.test.ts 的
 // 可切换持有者模式,默认 mae(fork 默认身份)。
-const productFlavorMock = { value: "mae" as string };
+const productFlavorMock = { value: "mcode" as string };
 
 vi.mock("electron", () => ({
   app: appMock,
@@ -46,14 +46,14 @@ describe("mae 运行身份(运行轴)", () => {
   beforeEach(() => {
     vi.resetModules();
     appMock.isPackaged = false;
-    productFlavorMock.value = "mae";
+    productFlavorMock.value = "mcode";
     delete process.env["ZCODE_DESKTOP_APPLICATION_NAME"];
     delete process.env["ZCODE_DESKTOP_USER_DATA_DIR"];
   });
 
   afterAll(() => {
     appMock.isPackaged = false;
-    productFlavorMock.value = "mae";
+    productFlavorMock.value = "mcode";
     if (originalDesktopApplicationName == null) {
       delete process.env["ZCODE_DESKTOP_APPLICATION_NAME"];
     } else {
@@ -69,25 +69,25 @@ describe("mae 运行身份(运行轴)", () => {
     }
   });
 
-  it("开发态运行名为 ZCode Mae Dev,与官方开发态互不混淆", async () => {
+  it("开发态运行名为 mcode-dev,与官方开发态互不混淆", async () => {
     const { runtimeApplicationName, runtimeUserDataPath } = await import(
       "../src/main/desktopRuntimeEnv.js"
     );
 
-    expect(runtimeApplicationName).toBe("ZCode Mae Dev");
-    expect(runtimeUserDataPath).toBe(join("/mock/appData", "ZCode Mae Dev"));
+    expect(runtimeApplicationName).toBe("mcode-dev");
+    expect(runtimeUserDataPath).toBe(join("/mock/appData", "mcode-dev", "profile"));
   });
 
-  it("打包 mae 运行名为 ZCode Mae,Electron userData 与官方目录互不相交", async () => {
+  it("打包 mae 运行名为 mcode,Electron userData 与官方目录互不相交", async () => {
     appMock.isPackaged = true;
 
     const { isMaePackagedRuntime, runtimeApplicationName, runtimeSessionDataPath, runtimeUserDataPath } =
       await import("../src/main/desktopRuntimeEnv.js");
 
     expect(isMaePackagedRuntime).toBe(true);
-    expect(runtimeApplicationName).toBe("ZCode Mae");
-    expect(runtimeUserDataPath).toBe(join("/mock/appData", "ZCode Mae"));
-    expect(runtimeSessionDataPath).toBe(join("/mock/appData", "ZCode Mae", "session"));
+    expect(runtimeApplicationName).toBe("mcode");
+    expect(runtimeUserDataPath).toBe(join("/mock/appData", "mcode", "profile"));
+    expect(runtimeSessionDataPath).toBe(join("/mock/appData", "mcode", "profile", "session"));
   });
 
   it("打包 mae 的 Computer Use Helper 安装变体为 mae(与 production/preview 隔离)", async () => {
@@ -100,7 +100,7 @@ describe("mae 运行身份(运行轴)", () => {
     const { buildHostProcessEnv } = await import("../src/main/desktopRuntimeEnv.js");
     const env = buildHostProcessEnv({});
 
-    expect(env.ZCODE_CUA_HELPER_INSTALL_VARIANT).toBe("mae");
+    expect(env.ZCODE_CUA_HELPER_INSTALL_VARIANT).toBe("mcode");
   });
 
   it("官方身份(授权构建)的运行名链保持上游语义", async () => {
@@ -131,19 +131,21 @@ describe("mae 运行身份(运行轴)", () => {
     const { runtimeApplicationName } = await import("../src/main/desktopRuntimeEnv.js");
 
     expect(runtimeApplicationName).toBe("ZCode E2E");
+    const { runtimeUserDataPath } = await import("../src/main/desktopRuntimeEnv.js");
+    expect(runtimeUserDataPath).toBe(join("/mock/appData", "mcode-dev", "profile"));
   });
 });
 
 describe("mae 运行名链纯函数", () => {
-  it("mae 身份:开发态 ZCode Mae Dev,打包态 ZCode Mae", async () => {
+  it("mae 身份:开发态 mcode-dev,打包态 mcode", async () => {
     const { resolveMaeRuntimeApplicationName } = await import("../scripts/mae-identity.mjs");
 
-    expect(resolveMaeRuntimeApplicationName({ isLocalDevelopmentRuntime: true, productFlavor: "mae" })).toBe(
-      "ZCode Mae Dev",
+    expect(resolveMaeRuntimeApplicationName({ isLocalDevelopmentRuntime: true, productFlavor: "mcode" })).toBe(
+      "mcode-dev",
     );
     expect(
-      resolveMaeRuntimeApplicationName({ isLocalDevelopmentRuntime: false, productFlavor: "mae" }),
-    ).toBe("ZCode Mae");
+      resolveMaeRuntimeApplicationName({ isLocalDevelopmentRuntime: false, productFlavor: "mcode" }),
+    ).toBe("mcode");
   });
 
   it("官方身份保留上游命名,与 mae 开发态三方互不混淆", async () => {

@@ -667,7 +667,7 @@ async function runBrowserCommandOnView(params: {
 let currentDesktopZoomLevel = 0;
 let currentDesktopWindowSize: DesktopWindowSize | undefined;
 const preloadPath = join(import.meta.dirname, "../preload/index.cjs");
-// mae: 启动设置读取走重定向 home——mae 身份解析 ~/.zcode-mae,窗口状态不读官方副本;官方身份等价 homedir()(#24)
+// mae: 窗口状态从本产品固定的启动设置位置读取。
 const settingsFile = resolveBootstrapSettingsFile();
 let activeAppShutdownPolicy = resolveAppShutdownPolicy("normal", process.platform);
 let activeAppShutdownKind: AppShutdownKind | null = null;

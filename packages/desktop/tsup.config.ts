@@ -279,6 +279,7 @@ export default defineConfig([
     // desktop 保持 undici 为外部依赖，remote 单文件 bundle 再单独内联。
     external: desktopNodeRuntimeExternals,
     noExternal: [
+      "@mae/dts-flow", // mae: 公共 DTS 路径规则随 Main 内联，安装包无需加载 TS。
       "@zcode/server",
       "@zcode/shared",
       "@zcode/rpc",

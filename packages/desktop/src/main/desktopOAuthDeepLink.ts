@@ -8,6 +8,8 @@ import {
   type OAuthProviderId,
   type OAuthStateRegistration,
   PlatformChannels,
+  ZCODE_PRODUCT_FLAVOR,
+  ZCODE_PRODUCT_NAME,
 } from "@zcode/shared";
 import {
   extractWorkspaceOpenPath,
@@ -20,8 +22,8 @@ import {
 import { registerLinuxDeepLinkProtocol } from "./desktopLinuxDeepLinkRegistration.js";
 // mae: D7 纯本地模式——feature gate(main 侧对应物)的消费点(#6)
 import { isDesktopFeatureDisabled } from "./mae/featureGates.js";
-// mae: 运行期协议注册走自有 zcode-mae scheme——注册官方 zcode 会劫持官方安装的协议归属(#10)
-import { MAE_DEEP_LINK_SCHEME } from "@zcode/shared/mae";
+// mae: 运行期协议注册走自有 mcode scheme——注册官方 zcode 会劫持官方安装的协议归属(#10)
+import { MCODE_IDENTITY, resolveDesktopDeepLinkScheme } from "@zcode/shared/mcode-identity";
 
 interface DeepLinkWorkspaceGateOptions {
   canOpenWorkspace?: (workspacePath: string) => boolean;
@@ -148,16 +150,16 @@ export function resolveExternalWorkspaceOpenDialogCopy(
   if (locale === "zh-CN") {
     return {
       buttons: ["打开文件夹", "取消"],
-      title: "打开外部 ZCode 链接？",
-      message: "是否在 ZCode 中打开此文件夹？",
+      title: `打开外部 ${ZCODE_PRODUCT_NAME} 链接？`,
+      message: `是否在 ${ZCODE_PRODUCT_NAME} 中打开此文件夹？`,
       detail: (path) => `${path}\n\n只打开你信任来源的文件夹。项目设置可能影响 agent runtime。`,
     };
   }
 
   return {
     buttons: ["Open folder", "Cancel"],
-    title: "Open external ZCode link?",
-    message: "Open this folder in ZCode?",
+    title: `Open external ${ZCODE_PRODUCT_NAME} link?`,
+    message: `Open this folder in ${ZCODE_PRODUCT_NAME}?`,
     detail: (path) =>
       `${path}\n\nOnly open folders from sources you trust. Project settings may affect the agent runtime.`,
   };
@@ -282,8 +284,8 @@ export function handleDeepLink(
     const targetWindow = options.resolveApplicationWindow
       ? options.resolveApplicationWindow()
       : (BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
-    // zcode-mae://workspace/open 来自浏览器/IM 等外部应用，不能等同于用户在
-    // ZCode 内部选择目录；确认必须发生在 statSync 之前，避免项目配置被静默信任。
+    // mcode://workspace/open 来自浏览器/IM 等外部应用，不能等同于用户在
+    // 应用内选择目录；确认必须发生在 statSync 之前，避免项目配置被静默信任。
     if (
       !confirmExternalWorkspaceOpen(workspacePath, logger, targetWindow, options.confirmationCopy)
     ) {
@@ -407,7 +409,9 @@ export function registerDeepLinkProtocol(
   },
   options: { iconPath?: string } = {},
 ) {
-  const scheme = MAE_DEEP_LINK_SCHEME;
+  // mae: Windows mcode 的协议由安装器登记，运行时不会覆盖安装范围和命令。
+  if (process.platform === "win32" && ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor) return;
+  const scheme = resolveDesktopDeepLinkScheme(ZCODE_PRODUCT_FLAVOR);
 
   // 外部 URL 必须位于 -- 后；否则 Windows 引号拆分可把 URL 内容变成 Electron 启动参数。
   // Inspector 早于应用 JS 和单实例锁启动，不能依赖后续 handleDeepLink 校验拦截。

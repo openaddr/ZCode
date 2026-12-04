@@ -173,7 +173,7 @@ modules:
     roots: [packages/shared/src/mae]
     managed: true
     requires: []
-    publicEntrypoints: [packages/shared/src/mae/index.ts, packages/shared/src/mae/contract.ts]
+    publicEntrypoints: [packages/shared/src/mae/index.ts, packages/shared/src/mae/contract.ts, packages/shared/src/mae/productIdentity.mjs]
     layers: {domain: .}
   # mae: DTS 问题流本地服务(fork 定制,specs/mae/dts-flow.md D15)——独立新包,零内部依赖,三层自上而下
   - id: mae-dts-flow

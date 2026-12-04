@@ -21,10 +21,10 @@ afterEach(async () => {
 
 describe("dev Electron app bundle", () => {
   // mae: 默认身份翻转下,dev 壳协议/名称必须已是 mae 语义(#12 引用清理防丢网)
-  it("defaults to the mae dev identity and zcode-mae scheme (unauthorized env)", () => {
-    expect(DEV_ELECTRON_PROTOCOL_SCHEME).toBe("zcode-mae");
-    expect(DEV_ELECTRON_APP_NAME).toBe("ZCode Mae Dev");
-    expect(DEV_ELECTRON_APP_BUNDLE_ID).toBe("dev.zcode-mae.app.development");
+  it("defaults to the mae dev identity and mcode scheme (unauthorized env)", () => {
+    expect(DEV_ELECTRON_PROTOCOL_SCHEME).toBe("mcode");
+    expect(DEV_ELECTRON_APP_NAME).toBe("mcode-dev");
+    expect(DEV_ELECTRON_APP_BUNDLE_ID).toBe("dev.mcode.app.dev");
   });
 
   it("adds a product identity and zcode URL scheme to the raw Electron plist", () => {

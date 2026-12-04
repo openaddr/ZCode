@@ -324,14 +324,14 @@ describe("mae 验收 helper: 打包构建 env 清洗与产物解析(#34)", () =>
 describe("mae 验收 helper: tasklist CSV 解析(#34)", () => {  it("解析带引号/逗号的标题列并剔除表头", () => {
     const csv = [
       '"映像名称","PID","会话名","会话#","内存使用","状态","用户名","CPU 时间","窗口标题"',
-      '"ZCode Mae.exe","101","Console","1","123,456 K","运行","dev\\\\user","0:01","ZCode Mae - 会话, 附件"',
-      '"ZCode Mae.exe","102","Console","1","88 K","运行","dev\\\\user","0:00","N/A"',
+      '"mcode.exe","101","Console","1","123,456 K","运行","dev\\\\user","0:01","mcode - 会话, 附件"',
+      '"mcode.exe","102","Console","1","88 K","运行","dev\\\\user","0:00","N/A"',
       "INFO: 没有运行的任务匹配指定标准。",
     ].join("\r\n");
     const rows = parseTasklistCsvOutput(csv);
     expect(rows).toHaveLength(2);
     expect(rows[0][1]).toBe("101");
-    expect(rows[0][8]).toBe("ZCode Mae - 会话, 附件");
+    expect(rows[0][8]).toBe("mcode - 会话, 附件");
     expect(rows[1][8]).toBe("N/A");
     expect(parseTasklistCsvOutput("INFO: no tasks")).toHaveLength(0);
   });

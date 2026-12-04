@@ -1,5 +1,5 @@
 /**
- * mae-dts-flow 对外契约:zcode-mae 内本地闭环 DTS 问题处理的服务面。
+ * mae-dts-flow 对外契约:mcode 内本地闭环 DTS 问题处理的服务面。
  * 调用方(UI 渲染层、桌面 main、会话客户端)只准 import 本文件或 index.ts;
  * 领域实现(domain/)与传输适配(adapters/)都是模块内部细节。
  *
@@ -14,7 +14,7 @@ export {
   type DtsFlowConfig,
   assembleConfig,
 } from "./domain/config.js";
-export { loadConfig, type LoadConfigOptions } from "./adapters/configLoader.js";
+export { defaultConfigPath, loadConfig, type LoadConfigOptions } from "./adapters/configLoader.js";
 export {
   DtsFlowDependencyError,
   type DependencyProbe,

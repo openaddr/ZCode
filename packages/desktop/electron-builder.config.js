@@ -1,6 +1,6 @@
 /* eslint-disable max-lines -- Electron Builder config keeps related packaging hooks together so build order stays explicit. */
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { readdir, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
@@ -19,8 +19,8 @@ import { cleanupPackagedSourcemaps } from "./scripts/packaged-sourcemap-cleanup.
 import { pruneIncompatiblePlatformPackages } from "./scripts/packaged-platform-dependency-prune.mjs";
 import { getTargetPlatform } from "./scripts/target-platform.mjs";
 import { resolveDesktopArtifactSuffix, resolveDesktopProductIdentity } from "./scripts/desktop-product-identity.mjs";
-// mae: 深链接 scheme 唯一定义(shared/src/mae/deeplinkScheme.mjs),构建脚本与运行期共用(#10)
-import { MAE_DEEP_LINK_SCHEME } from "../shared/src/mae/deeplinkScheme.mjs";
+// mae: 构建与运行共用产品身份定义。
+import { MCODE_IDENTITY, resolveDesktopDeepLinkScheme } from "@zcode/shared/mcode-identity";
 import { createWindowsPowerShellSecurityArgs } from "./scripts/powershell-command.mjs";
 import { writeWindowsUpdatePublisher } from "./scripts/windows-update-publisher.mjs";
 import {
@@ -63,7 +63,7 @@ const desktopProductIdentity = resolveDesktopProductIdentity({
 });
 // mae: 品牌图标目录随身份——mae 用 build/mae 青色调资产(#12),官方保留 build/ 原资产;
 // 运行期 dev 态同一路由见 src/main/mae/brandAssets.ts,打包态资源名(to)不变故 resourcesPath 消费方零改动
-const brandAssetDir = desktopProductIdentity.flavor === "mae" ? "build/mae" : "build";
+const brandAssetDir = desktopProductIdentity.flavor === MCODE_IDENTITY.flavor ? "build/mae" : "build";
 const nativeSearchReleasePlan = resolveNativeSearchReleasePlan({
   platform: targetPlatform.os,
   arch: targetPlatform.arch,
@@ -74,6 +74,20 @@ const macSigningIdentity =
 const shouldEnableMacSigning =
   process.env.ZCODE_ENABLE_MAC_SIGN === "1" && Boolean(macSigningIdentity);
 const workspaceRoot = resolve(import.meta.dirname, "../..");
+// mae: NSIS 与 Windows Shell 共用产品定义，生成本次构建专用的 include。
+const mcodeNsisInclude = targetPlatform.os === "win32" && desktopProductIdentity.flavor === MCODE_IDENTITY.flavor
+  ? join(await mkdtemp(join(tmpdir(), "mcode-nsis-")), "installer.nsh")
+  : undefined;
+if (mcodeNsisInclude) {
+  await writeFile(mcodeNsisInclude, [
+    `!define MCODE_PROTOCOL "${MCODE_IDENTITY.scheme}"`,
+    `!define MCODE_WORKSPACE_VERB "${MCODE_IDENTITY.windowsOpenWorkspaceVerb}"`,
+    `!define ZCODE_INSTALLER_DEFAULT_LOG_PATH "$TEMP\\${MCODE_IDENTITY.flavor}-installer.log"`,
+    `!define ZCODE_INSTALLER_ELEVATED_LOG_PATH "$WINDIR\\Logs\\${MCODE_IDENTITY.flavor}-installer.log"`,
+    `!define ZCODE_UNINSTALLER_LOG_PATH "$TEMP\\${MCODE_IDENTITY.flavor}-uninstaller.log"`,
+    `!include "${join(import.meta.dirname, "build", "installer.nsh")}"`,
+  ].join("\n") + "\n");
+}
 const desktopPackageRoot = import.meta.dirname;
 // Computer Use Helper（macOS .app、Windows runtime）只随真实 producer 打包；开源占位包下跳过随包资源与校验。
 const shouldPackageComputerUseHelper = isRealComputerUseProducerInstalled({ desktopPackageRoot });
@@ -648,6 +662,7 @@ export default {
   extraMetadata: {
     version: buildMetadata.appVersion,
     zcodeProductFlavor: desktopProductIdentity.flavor,
+    ...(mcodeNsisInclude ? { name: MCODE_IDENTITY.flavor, description: MCODE_IDENTITY.productName } : {}),
     homepage: "https://zcode.z.ai",
     author: {
       name: "ZCode",
@@ -983,10 +998,10 @@ export default {
   protocols: [
     {
       // 协议处理器的展示名跟随安装包身份。
-      // mae: schemes 随身份——mae 注册自有 zcode-mae 协议(官方 zcode:// 不拉起 mae,#10);
+      // mae: 协议随安装身份选择，mcode 与官方对照构建各自注册。
       // 显式授权的官方身份保留上游 zcode,供对照调试。
       name: desktopProductIdentity.productName,
-      schemes: [desktopProductIdentity.flavor === "mae" ? MAE_DEEP_LINK_SCHEME : "zcode"],
+      schemes: [resolveDesktopDeepLinkScheme(desktopProductIdentity.flavor)],
     },
   ],
   mac: {
@@ -1112,6 +1127,9 @@ export default {
     ],
   },
   nsis: {
+    ...(mcodeNsisInclude
+      ? { include: mcodeNsisInclude, uninstallDisplayName: MCODE_IDENTITY.productName }
+      : {}),
     oneClick: false,
     allowToChangeInstallationDirectory: true,
     // Windows 安装流程使用独立安装图标，和应用运行时图标解耦。

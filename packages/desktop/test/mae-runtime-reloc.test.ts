@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // 编译期常量 ZCODE_PRODUCT_FLAVOR 决定运行身份;沿用 mae-data-root.test.ts 的
 // 可切换持有者模式,默认 mae(fork 默认身份),官方身份用例内显式切换。
-const productFlavorMock = { value: "mae" as string };
+const productFlavorMock = { value: "mcode" as string };
 
 const electronMock = {
   app: {
@@ -75,11 +75,11 @@ function restoreManagedEnv() {
   }
 }
 
-/** 同态官方/mae 双树:fakeHome 下 .zcode(官方)与 .zcode-mae/.zcode(mae)并存,互为对照。 */
+/** 在测试根内建立系统 home 和 mcode 数据树，以验证只打包对应身份的数据。 */
 async function createDualTreeHome(tempDir: string) {
   const fakeHome = join(tempDir, "home");
   const officialRoot = join(fakeHome, ".zcode");
-  const maeRoot = join(fakeHome, ".zcode-mae", ".zcode");
+  const maeRoot = join(tempDir, "mcode", ".zcode");
   for (const root of [officialRoot, maeRoot]) {
     await mkdir(join(root, "cli", "log"), { recursive: true });
     await mkdir(join(root, "cli", "rollout"), { recursive: true });
@@ -110,14 +110,16 @@ async function createDualTreeHome(tempDir: string) {
  * 3. 启动设置:index.ts 的 settingsFile 走 bootstrap 重定向 home(mae 记住自己的窗口状态)。
  */
 describe("host 存储根注入(buildHostProcessEnv)", () => {
+  const mcodeDataRoot = "/Users/mae-tester/Library/Application Support/mcode/.zcode";
+
   beforeEach(() => {
     vi.resetModules();
-    productFlavorMock.value = "mae";
-    servicesPathMock.zCodeDataRootDir = () => "/Users/mae-tester/.zcode-mae/.zcode";
+    productFlavorMock.value = "mcode";
+    servicesPathMock.zCodeDataRootDir = () => mcodeDataRoot;
   });
 
   afterEach(() => {
-    productFlavorMock.value = "mae";
+    productFlavorMock.value = "mcode";
   });
 
   it("mae 身份:注入 ZCODE_STORAGE_DIR=mae 数据根,exec/剪贴板/SEA 三处随轴重定位", async () => {
@@ -125,9 +127,9 @@ describe("host 存储根注入(buildHostProcessEnv)", () => {
 
     const env = buildHostProcessEnv({});
 
-    expect(env.ZCODE_STORAGE_DIR).toBe("/Users/mae-tester/.zcode-mae/.zcode");
+    expect(env.ZCODE_STORAGE_DIR).toBe(mcodeDataRoot);
     expect(env.ZCODE_SESSION_DB_PATH?.replaceAll("\\", "/")).toBe(
-      "/Users/mae-tester/.zcode-mae/.zcode/cli/db/db.sqlite",
+      `${mcodeDataRoot}/cli/db/db.sqlite`,
     );
   });
 
@@ -136,9 +138,7 @@ describe("host 存储根注入(buildHostProcessEnv)", () => {
 
     const env = buildHostProcessEnv({});
 
-    expect(env.ZCODE_MAILBOX_ROOT?.replaceAll("\\", "/")).toBe(
-      "/Users/mae-tester/.zcode-mae/.zcode/mailbox",
-    );
+    expect(env.ZCODE_MAILBOX_ROOT?.replaceAll("\\", "/")).toBe(`${mcodeDataRoot}/mailbox`);
   });
 
   it("mae 身份:注入值优先于继承环境里的用户自定义 ZCODE_STORAGE_DIR(mae 数据根是权威)", async () => {
@@ -146,7 +146,7 @@ describe("host 存储根注入(buildHostProcessEnv)", () => {
 
     const env = buildHostProcessEnv({ ZCODE_STORAGE_DIR: "/tmp/user-storage-override" });
 
-    expect(env.ZCODE_STORAGE_DIR).toBe("/Users/mae-tester/.zcode-mae/.zcode");
+    expect(env.ZCODE_STORAGE_DIR).toBe(mcodeDataRoot);
   });
 
   it("官方身份(授权构建)不注入 ZCODE_STORAGE_DIR,保留上游存储根语义", async () => {
@@ -165,11 +165,11 @@ describe("诊断导出目录(exportLogs 收集路径)", () => {
     vi.resetModules();
     snapshotManagedEnv();
     delete process.env.ZCODE_STORAGE_DIR;
-    productFlavorMock.value = "mae";
+    productFlavorMock.value = "mcode";
   });
 
   afterEach(() => {
-    productFlavorMock.value = "mae";
+    productFlavorMock.value = "mcode";
     restoreManagedEnv();
   });
 
@@ -239,7 +239,7 @@ describe("诊断导出目录(exportLogs 收集路径)", () => {
 });
 
 describe("主进程启动设置读取(index.ts settingsFile)", () => {
-  it("settingsFile 走 bootstrap 重定向 home:mae 身份解析 ~/.zcode-mae,官方身份等价 homedir()", async () => {
+  it("settingsFile 由启动模块按当前产品根解析", async () => {
     const indexSource = readFileSync(
       fileURLToPath(new URL("../src/main/index.ts", import.meta.url)),
       "utf-8",

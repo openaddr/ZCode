@@ -43,8 +43,8 @@ export const DEPRECATED_CONFIG_KEYS: readonly string[] = ["mock", "dtsGatewayUrl
 export interface AssembleConfigInput {
   /** 配置文件解析出的键值;null=无配置文件。 */
   fileValues: Record<string, unknown> | null;
-  /** mae 业务数据根(如 <home>/.zcode-mae);路径拼接在装配层完成。 */
-  maeRoot: string;
+  /** 宿主传入的 DTS 数据根。 */
+  dataRoot: string;
 }
 
 /**
@@ -77,8 +77,8 @@ export function assembleConfig(input: AssembleConfigInput): DtsFlowConfig {
     );
   }
 
-  const dataDir = pickString(fileValues, "dataDir") ?? joinPath(input.maeRoot, "dts-flow");
-  const issuesRoot = pickString(fileValues, "issuesRoot") ?? joinPath(input.maeRoot, "dts-issues");
+  const dataDir = pickString(fileValues, "dataDir") ?? input.dataRoot;
+  const issuesRoot = pickString(fileValues, "issuesRoot") ?? joinPath(input.dataRoot, "workspaces");
   const employeeId = pickString(fileValues, "employeeId") ?? (platform === "mock" ? "dev" : "");
   if (!employeeId) {
     throw new DtsFlowConfigError("配置缺少 employeeId(工号,拉单 owner 与分支名因子);写入配置文件或改用 mock 模式");
@@ -87,7 +87,7 @@ export function assembleConfig(input: AssembleConfigInput): DtsFlowConfig {
   return {
     dataDir,
     issuesRoot,
-    binDir: pickString(fileValues, "binDir") ?? joinPath(input.maeRoot, "bin"),
+    binDir: pickString(fileValues, "binDir") ?? joinPath(input.dataRoot, "bin"),
     employeeId,
     cloudBaseUrl: assertHttpUrlIfPresent(pickString(fileValues, "cloudBaseUrl"), "cloudBaseUrl"),
     httpPort: pickPort(fileValues),

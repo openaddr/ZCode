@@ -10,8 +10,8 @@ import {
   type ConversationShareErrorKind,
   type ConversationSharePreview,
 } from "@zcode/shared";
-// mae: 分享导入深链接走自有 zcode-mae scheme——官方 zcode:// 链接不拉起 mae(#10)
-import { MAE_DEEP_LINK_SCHEME } from "@zcode/shared/mae";
+// mae: 分享导入深链接走自有 mcode scheme——官方 zcode:// 链接不拉起 mae(#10)
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
 
 const SHARE_CODE_PATTERN = /^[A-Za-z0-9._~-]{1,512}$/u;
 
@@ -68,7 +68,7 @@ export function buildShareImportDeepLink(shareCode: string): string {
   if (!isSafeConversationShareCode(shareCode)) {
     throw new TypeError("Invalid conversation share code");
   }
-  return `${MAE_DEEP_LINK_SCHEME}://share/import?code=${encodeURIComponent(shareCode)}`;
+  return `${MCODE_IDENTITY.scheme}://share/import?code=${encodeURIComponent(shareCode)}`;
 }
 
 export interface ConversationSharePreviewClientOptions {

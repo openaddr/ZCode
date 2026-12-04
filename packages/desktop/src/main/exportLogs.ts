@@ -1,3 +1,4 @@
+import { MCODE_IDENTITY } from "@zcode/shared/mcode-identity";
 /* eslint-disable max-lines -- 导出日志流程涉及文件收集、脱敏与打包，集中维护便于排查与一致性 */
 import { constants, createReadStream, createWriteStream } from "node:fs";
 import {
@@ -38,7 +39,7 @@ function getZCodeDataDir() {
 // mae: mae 身份的 cli 目录与 helper run 目录随 mae 数据根解析——诊断导出只含 mae 自己的
 // 数据,不打包官方副本(#24);官方身份保持 ~/.zcode
 function getZCodeHomeRootDir() {
-  return ZCODE_PRODUCT_FLAVOR === "mae" ? getZCodeDataRootDir() : join(homedir(), ".zcode");
+  return ZCODE_PRODUCT_FLAVOR === MCODE_IDENTITY.flavor ? getZCodeDataRootDir() : join(homedir(), ".zcode");
 }
 
 function getZCodeCliDir() {

@@ -1,6 +1,6 @@
 # mae-dts-flow
 
-zcode-mae 内本地闭环 DTS 问题处理的服务进程:一个进程双面承载——HTTP 面给 UI(列表/发起/阶段查询),stdio MCP 面给会话 Agent(施工票 3 起四件套工具)。spec 见 `specs/mae/dts-flow.md`(D15);设计决议见 wayfinder 地图 openaddr/ZCode#37。
+mcode 内本地闭环 DTS 问题处理的服务进程:一个进程双面承载——HTTP 面给 UI(列表/发起/阶段查询),stdio MCP 面给会话 Agent(施工票 3 起四件套工具)。spec 见 `specs/mae/dts-flow.md`(D15);设计决议见 wayfinder 地图 openaddr/ZCode#37。
 
 类型与测试表达不了的不变量:
 
@@ -10,4 +10,4 @@ zcode-mae 内本地闭环 DTS 问题处理的服务进程:一个进程双面承�
 - **模块绑定云端优先**:配置了 cloudBaseUrl 时云端成功必须以云端为准;降级本地兜底必须带 `degraded: true` 与原因,不得静默。两层都不可得 fail-loud。
 - **依赖缺席不阻启动**:probe 只汇总;`requireDependency` 在调用期 fail-loud,报错必须指名组件与 binDir 安装路径。
 - **--stdio 时 stdout 独占**:stdio MCP 面启用后,除协议帧外任何代码不得向 stdout 写字节;服务日志一律 stderr。
-- **数据目录在问题工作区之外**(~/.zcode-mae/dts-flow):Agent 会话工作区(~/.zcode-mae/dts-issues/<单号>/)对台账零写路径。
+- **数据目录在问题工作区之外**(<mcodeRoot>/dts):Agent 会话工作区(<mcodeRoot>/dts/workspaces/<单号>/)对台账零写路径。

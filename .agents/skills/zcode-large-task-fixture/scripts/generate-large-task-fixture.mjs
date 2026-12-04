@@ -8,16 +8,27 @@ import { spawnSync } from "node:child_process";
 // mae: 数据根随身份解析(#12 引用清理)——此前硬编码 ~/.zcode,mae 下会把测试夹具
 // 写进官方数据树(D3 零交集红线);解析链与桌面运行时同源,详见 SKILL.md「数据根」
 import { resolveDesktopProductIdentity } from "../../../../packages/desktop/scripts/desktop-product-identity.mjs";
-import { resolveMaeDataRootBootstrap } from "../../../../packages/desktop/scripts/mae-identity.mjs";
+import { resolveMcodeProductRoot } from "../../../../packages/desktop/scripts/mae-identity.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const productFlavor = resolveDesktopProductIdentity(process.env).flavor;
-// bootstrap 返回数据基目录(~/.zcode-mae),业务根在其下 .zcode——与 services paths.ts 同构
-const maeDataBaseDir = resolveMaeDataRootBootstrap(productFlavor, process.env);
+const userHome = homedir();
+const platformAppData =
+  process.platform === "darwin"
+    ? join(userHome, "Library", "Application Support")
+    : process.env.XDG_CONFIG_HOME?.trim() || join(userHome, ".config");
+const dataBaseDir =
+  process.env.ZCODE_DATA_BASE_DIR?.trim() ||
+  (productFlavor === "mcode"
+    ? process.env.MCODE_PRODUCT_ROOT?.trim() ||
+      resolveMcodeProductRoot({
+        isPackaged: true,
+        appData: platformAppData,
+        localAppData: process.env.LOCALAPPDATA,
+      })
+    : userHome);
 const zcodeRoot =
-  args.root ??
-  process.env.ZCODE_STORAGE_DIR?.trim() ??
-  (maeDataBaseDir ? join(maeDataBaseDir, ".zcode") : join(homedir(), ".zcode"));
+  args.root ?? (process.env.ZCODE_STORAGE_DIR?.trim() || join(dataBaseDir, ".zcode"));
 const cliDbPath = join(zcodeRoot, "cli", "db", "db.sqlite");
 const taskIndexPath = join(zcodeRoot, "v2", "tasks-index.sqlite");
 

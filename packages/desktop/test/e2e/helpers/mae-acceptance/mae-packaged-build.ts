@@ -7,13 +7,13 @@ import { join, resolve } from "node:path";
  *
  * 构建入口固定走 mae 默认身份链(desktop `bundle` 脚本 `--os win --arch x64`,
  * 无任何身份 env——D14 默认翻转守卫保证产物即 mae 身份)。bundle 产出的
- * `dist/win-unpacked/ZCode Mae.exe`(productName=D10)即为验收启动对象:
- * 打包态运行名链给出 userData=%APPDATA%\ZCode Mae 与单实例锁的物理基础。
+ * `dist/win-unpacked/mcode.exe`(productName=D10)即为验收启动对象:
+ * 打包态运行名链给出 userData=%APPDATA%\mcode 与单实例锁的物理基础。
  */
 export const ZCODE_E2E_MAE_PACKAGED_APP_ENV = "ZCODE_E2E_MAE_PACKAGED_APP";
 export const ZCODE_E2E_MAE_REBUILD_ENV = "ZCODE_E2E_MAE_REBUILD";
-export const MAE_WIN_UNPACKED_EXE_RELATIVE_PATH = join("dist", "win-unpacked", "ZCode Mae.exe");
-export const MAE_PACKAGED_APP_IMAGE_NAME = "ZCode Mae.exe";
+export const MAE_WIN_UNPACKED_EXE_RELATIVE_PATH = join("dist", "win-unpacked", "mcode.exe");
+export const MAE_PACKAGED_APP_IMAGE_NAME = "mcode.exe";
 export const DEFAULT_MAE_PACKAGED_BUILD_TIMEOUT_MS = 30 * 60_000;
 
 export interface ResolveMaePackagedAppPathOptions {
