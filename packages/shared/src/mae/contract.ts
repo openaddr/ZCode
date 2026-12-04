@@ -28,3 +28,10 @@ export interface MaeExternalSilenceContract {
 
 /** 官方身份授权环境变量名；与构建脚本 scripts/build-time-config.mjs 共用同一契约。 */
 export const ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV = "ZCODE_ALLOW_OFFICIAL_IDENTITY";
+
+/** 官方预装工具资源使用各自的发布通道。该判断供桌面进程、Host 与帮助菜单共用。 */
+export function isPreinstalledToolsProductFlavor(
+  productFlavor: string,
+): productFlavor is "production" | "preview" {
+  return productFlavor === "production" || productFlavor === "preview";
+}

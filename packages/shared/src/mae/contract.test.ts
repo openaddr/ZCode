@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV, type MaeExternalSilenceContract } from "./contract.js";
+import {
+  isPreinstalledToolsProductFlavor,
+  ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV,
+  type MaeExternalSilenceContract,
+} from "./contract.js";
 import { maeExternalSilenceModule } from "./module.js";
 import { isMaeExternalSilenceEnabled, stripMaeExternalTelemetryEnv } from "./externalSilence.mjs";
 
@@ -18,9 +22,13 @@ describe("mae-external-silence contract", () => {
 
   it("isSilent 默认 true，显式授权官方身份时 false", () => {
     expect(implementation.isSilent({})).toBe(true);
-    expect(
-      implementation.isSilent({ [ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV]: "1" }),
-    ).toBe(false);
+    expect(implementation.isSilent({ [ZCODE_ALLOW_OFFICIAL_IDENTITY_ENV]: "1" })).toBe(false);
+  });
+
+  it("官方预装工具下载仅向支持的产品身份开放", () => {
+    expect(isPreinstalledToolsProductFlavor("production")).toBe(true);
+    expect(isPreinstalledToolsProductFlavor("preview")).toBe(true);
+    expect(isPreinstalledToolsProductFlavor("mae")).toBe(false);
   });
 
   it("stripTelemetryEnv 剥离遥测键且不改写入参", () => {

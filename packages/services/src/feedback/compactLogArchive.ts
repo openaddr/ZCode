@@ -1,6 +1,8 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { getAppConfigDir, getFeedbackLogArchiveDir } from "../paths.js";
+import { homedir } from "node:os";
+import { CLI_MEMORY_DIAGNOSTIC_DIRECTORY, ZCODE_PRODUCT_FLAVOR } from "@zcode/shared";
+import { getAppConfigDir, getFeedbackLogArchiveDir, getZCodeDataRootDir } from "../paths.js";
 import { createFeedbackDiagnosticArchive } from "./feedbackLogArchive.js";
 
 interface ArchiveProgressEvent {
@@ -20,8 +22,19 @@ export async function prepareCompactLogArchive(options?: {
   if (options?.full && options.createFullArchive) {
     return options.createFullArchive(sourceDir, { onProgress: options.onProgress });
   }
+  // mae: 诊断归档与 Agent 写入使用同一数据根，避免收录官方实例的日志。
+  const diagnosticsRoot =
+    ZCODE_PRODUCT_FLAVOR === "mae" ? getZCodeDataRootDir() : join(homedir(), ".zcode");
   return createFeedbackDiagnosticArchive({
-    sources: [{ directory: join(sourceDir, "logs"), archivePrefix: "logs" }],
+    sources: [
+      {
+        directory: join(diagnosticsRoot, "cli", CLI_MEMORY_DIAGNOSTIC_DIRECTORY),
+        archivePrefix: ".zcode/cli/memory-diagnostics",
+        contentPolicy: "cli-memory",
+        onlyCurrentDay: false,
+      },
+      { directory: join(sourceDir, "logs"), archivePrefix: "logs" },
+    ],
     outputRootDir: getFeedbackLogArchiveDir(),
     ...(!options?.full ? { maxTotalBytes: 2 * 1024 * 1024 } : {}),
     onProgress: options?.onProgress,

@@ -57,3 +57,10 @@ describe("mae DTS 桌面视图接线门禁", () => {
     expect(branch).toContain("onSwitchToChat={showChatMainView}");
   });
 });
+
+it("v4 DTS 阶段仍接在会话输入框上方，独立于状态胶囊", () => {
+  const paneSource = readFileSync(new URL("../src/v4/SessionPane.tsx", import.meta.url), "utf8");
+  expect(paneSource).toMatch(
+    /\{!isDraft \? <DtsStageSection key=\{workspaceKey\} workspacePath=\{workspacePath\} \/> : null\}\s*\{composerNode\}/,
+  );
+});

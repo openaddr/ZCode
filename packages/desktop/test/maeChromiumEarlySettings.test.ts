@@ -137,3 +137,29 @@ describe("早期 Chromium 硬件加速 setting 读取的 mae 数据根挂接", (
     expect(disableHardwareAcceleration).toHaveBeenCalledTimes(1);
   });
 });
+
+it("v4 启动语言读取 mae 设置，并保留显式桌面 home 覆盖", async () => {
+  const homeDir = await mkdtemp(join(tmpdir(), "mae-locale-home-"));
+  vi.stubEnv("HOME", homeDir);
+  vi.stubEnv("USERPROFILE", homeDir);
+  vi.stubEnv("ZCODE_DATA_BASE_DIR", undefined);
+  vi.stubEnv("ZCODE_DESKTOP_HOME_DIR", undefined);
+  try {
+    const { readBootstrapApplicationLocale, resolveApplicationLocaleBootstrapSettingsFile } =
+      await import("../src/main/desktopApplicationLocaleBootstrap.js");
+    const settingsDir = join(homeDir, ".zcode-mae", ".zcode", "v2");
+    const settingsFile = join(settingsDir, "setting.json");
+    await mkdir(settingsDir, { recursive: true });
+    await writeFile(settingsFile, JSON.stringify({ uiLocale: "ja-JP" }), "utf8");
+    expect(resolveApplicationLocaleBootstrapSettingsFile()).toBe(settingsFile);
+    expect(readBootstrapApplicationLocale()).toBe("ja-JP");
+
+    vi.stubEnv("ZCODE_DESKTOP_HOME_DIR", homeDir);
+    expect(resolveApplicationLocaleBootstrapSettingsFile()).toBe(
+      join(homeDir, ".zcode", "v2", "setting.json"),
+    );
+  } finally {
+    vi.unstubAllEnvs();
+    await rm(homeDir, { force: true, recursive: true });
+  }
+});

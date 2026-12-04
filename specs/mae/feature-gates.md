@@ -7,6 +7,7 @@
 - provider 目录:使用新增 `config/provider/mae-builtin.json`,仅含 API-key 型第三方(Kimi/MiniMax/DeepSeek/阿里/小米/OpenAI/Anthropic/xAI/OpenRouter 等)与自定义 OpenAI 兼容模板;移除全部 zhipu-account / coding-plan 账号型 provider。目录随包内置,切断官方提供商目录的后台刷新与下载。
 - 遥测:OTLP/ARMS 端点在 mae 构建注入为空,遥测框架保留(不触碰 bundle.mjs 的 OTLP 模块闭包机械校验清单)。
 - 插件市场保留官方只读(浏览/安装/更新);本地创建插件不受影响。
+- v4 官方预装工具仅在官方身份下启用。Main 进程启动、Host 的 Agent 工具入口和帮助菜单共用 mae 外联静默模块的身份判断。启动网络验收覆盖预装工具 CDN。
 - 深链接入口(OAuth/支付/workspace/share)在本 patch 中无 UI 入口;`zcode-mae://` 的自有入口为后续项。
 
 ## 状态所有者

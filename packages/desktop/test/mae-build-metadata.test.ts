@@ -24,3 +24,10 @@ describe("collectBuildMetadata 集成", () => {
     expect(typeof metadata.buildTime).toBe("string");
   });
 });
+
+it("关于页的上游基线按桌面语言策略显示", async () => {
+  const { formatUpstreamBaseLine } = await import("../src/main/mae/aboutUpstreamBase.js");
+  expect(formatUpstreamBaseLine("4.0.0", "zh-CN")).toBe("基于 ZCode 4.0.0");
+  expect(formatUpstreamBaseLine("4.0.0", "ja-JP")).toBe("Based on ZCode 4.0.0");
+  expect(formatUpstreamBaseLine("unknown", "en-US")).toBe("");
+});

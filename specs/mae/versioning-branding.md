@@ -3,7 +3,7 @@
 ## 产品规则
 
 - 版本采用 CalVer `YYYY.MMDD.PATCH`(如 `2026.1021.0`;同日多发时 PATCH 递增)。该形态为合法 semver(major=年、minor=月日),electron-updater / NSIS / npm 均兼容,时间序 = 版本序(跨年 major 递增,年内月日单调)。
-- 上游基线进 build-meta:新增字段 `upstreamBase`(取自同步时的上游 tag/版本);关于页展示 `ZCode Mae <version> · 基于 ZCode <upstreamBase>`。
+- 上游基线进 build-meta:新增字段 `upstreamBase`(取自同步时的上游 tag/版本);关于页展示 `ZCode Mae <version> · 基于 ZCode <upstreamBase>`。基线标签跟随桌面菜单的语言策略，简体中文用中文版，其余已支持语言用英文版。
 - release-it 配置 CalVer 模板(默认语义化 bump 不适用)。
 - **构建版本按日期**(2026-10-29,#52 审查随票):electron-builder 的 appVersion 由构建当日日期 CalVer 决定(`resolveBuildCalVer`,scripts/mae/calver.mjs 语义所有者;当前版本同日保留 PATCH,跨日归 0,非 CalVer 当日 0 起步);`ZCODE_ALLOW_OFFICIAL_IDENTITY=1` 时保持上游原语义(D14 口径)。发布语义仍走 `pnpm release`(resolveReleaseVersion),两者互不影响。
 - 品牌:应用图标、安装包名、关于页、`config/default.json` 替换为 mae 资产。落地记录(#12):图标为青色调 duotone 占位资产(暗端深青 `#072E2A`、亮端薄荷青 `#8CF7E7`,以官方图标为底),集中于 `packages/desktop/build/mae/`(18 个文件,覆盖 png/ico/icns/安装器/Linux hicolor 全尺寸),由 `scripts/mae/generate-mae-brand-assets.mjs` 生成并随仓库提交;electron-builder 图标路径经 `brandAssetDir` 随身份路由,运行期 dev 态经 `packages/desktop/src/main/mae/brandAssets.ts` 同路由。正式图标资产待用户提供,替换 `build/mae/` 同名文件即得。

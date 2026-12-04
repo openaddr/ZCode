@@ -49,6 +49,8 @@
 | `~/.zcode-mae/.zcode`(业务数据根) | mae 独占 | `setDataBaseDir` 启动挂接(#9) |
 | `~/.zcode-mae/.zcode/v2/setting.json`(主进程+host) | mae | `ZCODE_DESKTOP_HOME_DIR`(#9/#24) |
 | 同上(早期 Chromium HW accel 布尔,只读) | mae | 与启动 setting.json 同根解析(#31) |
+| 同上（v4 早期界面语言，只读） | mae | 复用启动设置文件解析，保留显式桌面 home 覆盖 |
+| `~/.zcode-mae/.zcode/cli/memory-diagnostics`（v4 内存诊断） | mae | Agent 写入跟随 `ZCODE_STORAGE_DIR`，桌面归档跟随同一数据根。独立 CLI 与授权官方身份保留各自的默认根 |
 | `~/.zcode-mae/.zcode/cli/config.json`(用户级 hooks/MCP/插件配置,四端:hooksService、mcpSyncService、CLI file-config 读写、desktop 设置页 mcpUserDirectory)、`.zcode/security`(services + CLI 执行侧 trust store) | mae | `resolveMaeAwareUserHomeDir`(#25/#31) |
 | `~/.zcode-mae/.zcode/cli/workflows`(动态工作流)、`~/.zcode-mae/.zcode/workflows`(user script workflow 分类/按名解析) | mae | `ZCODE_STORAGE_DIR` 优先(#24/#31) |
 | `~/.zcode-mae/.zcode/cli/db/db.sqlite`(会话 DB) | mae | `ZCODE_SESSION_DB_PATH` 注入(#24 补遗) |

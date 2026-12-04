@@ -9,7 +9,6 @@ import {
   parseConversationSharePathname,
   type ConversationShareErrorKind,
   type ConversationSharePreview,
-  type Locale,
 } from "@zcode/shared";
 // mae: 分享导入深链接走自有 zcode-mae scheme——官方 zcode:// 链接不拉起 mae(#10)
 import { MAE_DEEP_LINK_SCHEME } from "@zcode/shared/mae";
@@ -59,7 +58,7 @@ export function parseConversationShareRoute(pathname: string): string | null {
 }
 
 /** 页面语言由路径前缀决定：/cn/share 中文，裸 /share 英文；非分享路径回退到浏览器语言。 */
-export function resolveConversationShareRouteLocale(pathname: string): Locale {
+export function resolveConversationShareRouteLocale(pathname: string): "zh-CN" | "en-US" {
   const parsed = parseConversationSharePathname(pathname);
   if (parsed) return parsed.locale;
   return /^zh(?:-|$)/iu.test(navigator.language) ? "zh-CN" : "en-US";

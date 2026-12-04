@@ -6,9 +6,9 @@
  * unknown(开发态/jj workspace 无 git 等场景)不渲染半截文案,留空即可。
  */
 
-import { DEFAULT_LOCALE, type Locale } from "@zcode/shared";
+import { DEFAULT_LOCALE, toZhOrEnLocale, type Locale } from "@zcode/shared";
 
-const UPSTREAM_BASE_LABELS: Record<Locale, string> = {
+const UPSTREAM_BASE_LABELS = {
   "zh-CN": "基于 ZCode",
   "en-US": "Based on ZCode",
 };
@@ -22,5 +22,5 @@ export function formatUpstreamBaseLine(
   if (trimmed.length === 0 || trimmed === "unknown") {
     return "";
   }
-  return `${UPSTREAM_BASE_LABELS[locale] ?? UPSTREAM_BASE_LABELS[DEFAULT_LOCALE]} ${trimmed}`;
+  return `${UPSTREAM_BASE_LABELS[toZhOrEnLocale(locale)]} ${trimmed}`;
 }
